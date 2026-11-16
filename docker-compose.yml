@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: smartbudget
       POSTGRES_PASSWORD: smartbudget
     ports:
-      - "5433:5432"
+      - "5440:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
