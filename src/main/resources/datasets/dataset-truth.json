@@ -1,0 +1,16 @@
+{
+  "messy.csv": {
+    "totalRows": 6000,
+    "expectedAccepted": 5305,
+    "expectedRejected": {"EMPTY_ROW":150,"BAD_DATE":120,"BAD_AMOUNT":120,"BAD_CURRENCY":60,"MISSING_MERCHANT":60,"WRONG_COLUMNS":80,"REPEATED_HEADER":5,"DUPLICATE_REFERENCE":100},
+    "recurringMerchants": ["Beeline", "Kazakhtelecom", "Yandex Plus", "Fitness Zone", "Netflix", "Apple iCloud", "Aqua Delivery"],
+    "anomalyReferences": ["CSV-000001", "CSV-000002", "CSV-000003", "CSV-000004", "CSV-000005", "CSV-000006", "CSV-000007", "CSV-000008", "CSV-000009", "CSV-000010", "CSV-000011", "CSV-000012", "CSV-005298", "CSV-005299", "CSV-005300", "CSV-005301", "CSV-005302", "CSV-005303", "CSV-005304", "CSV-005305"]
+  },
+  "messy.json": {
+    "totalRows": 1500,
+    "expectedAccepted": 1355,
+    "expectedRejected": {"EMPTY_ROW":30,"BAD_DATE":30,"BAD_AMOUNT":30,"BAD_CURRENCY":15,"MISSING_MERCHANT":15,"DUPLICATE_REFERENCE":25},
+    "recurringMerchants": ["Beeline", "Kazakhtelecom", "Yandex Plus", "Fitness Zone", "Netflix", "Apple iCloud", "Aqua Delivery"],
+    "anomalyReferences": ["JSN-000001", "JSN-000002", "JSN-000003", "JSN-000004", "JSN-000005", "JSN-000006", "JSN-000007", "JSN-000008", "JSN-000009", "JSN-000010", "JSN-000011", "JSN-000012", "JSN-001348", "JSN-001349", "JSN-001350", "JSN-001351", "JSN-001352", "JSN-001353", "JSN-001354", "JSN-001355"]
+  }
+}
