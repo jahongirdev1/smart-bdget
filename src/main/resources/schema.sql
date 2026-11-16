@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS import_batches (
 CREATE TABLE IF NOT EXISTS transactions (
     id           BIGSERIAL PRIMARY KEY,
     batch_id     BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,
+    reference    VARCHAR(40) NOT NULL,
     account_id   BIGINT NOT NULL REFERENCES accounts (id),
     booked_on    DATE NOT NULL,
     amount       NUMERIC(18, 2) NOT NULL,
