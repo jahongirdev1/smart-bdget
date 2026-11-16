@@ -34,16 +34,24 @@ public final class DatasetGenerator {
         DUPLICATE_REFERENCE
     }
 
+    /**
+     * Each format covers its own year and uses its own one-off merchants, so loading both files never produces
+     * overlapping subscriptions (which would look like double charges) or a one-off merchant seen twice.
+     */
     public enum Format {
-        CSV("messy.csv", "CSV-"),
-        JSON("messy.json", "JSN-");
+        CSV("messy.csv", "CSV-", 0, List.of("Sunlight", "Air Astana", "Booking.com", "Navat")),
+        JSON("messy.json", "JSN-", 1, List.of("Tiffany", "Emirates", "Hilton Almaty", "Ritz Grill"));
 
         private final String fileName;
         private final String referencePrefix;
+        private final int yearsBack;
+        private final List<String> oneOffMerchants;
 
-        Format(String fileName, String referencePrefix) {
+        Format(String fileName, String referencePrefix, int yearsBack, List<String> oneOffMerchants) {
             this.fileName = fileName;
             this.referencePrefix = referencePrefix;
+            this.yearsBack = yearsBack;
+            this.oneOffMerchants = oneOffMerchants;
         }
 
         Map<Defect, Integer> defectPlan() {
@@ -92,8 +100,8 @@ public final class DatasetGenerator {
                             String merchant) {
     }
 
-    private static final LocalDate FIRST_DAY = LocalDate.of(2025, 11, 1);
-    private static final LocalDate LAST_DAY = LocalDate.of(2026, 10, 31);
+    private static final LocalDate BASE_FIRST_DAY = LocalDate.of(2025, 11, 1);
+    private static final LocalDate BASE_LAST_DAY = LocalDate.of(2026, 10, 31);
     private static final String BANK_CODE = "125";
     private static final int DOUBLE_CHARGES = 8;
     private static final List<String> HEADER =
@@ -163,6 +171,9 @@ public final class DatasetGenerator {
 
     private final Random random;
     private final List<String> ibans;
+    private Format format = Format.CSV;
+    private LocalDate firstDay = BASE_FIRST_DAY;
+    private LocalDate lastDay = BASE_LAST_DAY;
     private String referencePrefix = "";
     private int nextReferenceNumber = 1;
 
@@ -186,6 +197,9 @@ public final class DatasetGenerator {
     }
 
     public GeneratedDataset generate(Format format, int totalRows) {
+        this.format = format;
+        firstDay = BASE_FIRST_DAY.minusYears(format.yearsBack);
+        lastDay = BASE_LAST_DAY.minusYears(format.yearsBack);
         referencePrefix = format.referencePrefix;
         nextReferenceNumber = 1;
         Map<Defect, Integer> plan = format.defectPlan();
@@ -218,18 +232,23 @@ public final class DatasetGenerator {
 
     private List<Purchase> createInjectedAnomalies() {
         return List.of(
-                injected("Technodom", "KZT", "890000", LocalDate.of(2026, 1, 14)),
-                injected("Sulpak", "KZT", "1250000", LocalDate.of(2026, 3, 2)),
-                injected("Sunlight", "KZT", "640000", LocalDate.of(2026, 2, 13)),
-                injected("Air Astana", "KZT", "780000", LocalDate.of(2026, 7, 21)),
-                injected("Booking.com", "EUR", "1450.00", LocalDate.of(2026, 8, 2)),
-                injected("Navat", "KZT", "285000", LocalDate.of(2026, 5, 9)),
-                injected("Kaspi Magazin", "KZT", "960000", LocalDate.of(2026, 10, 3)),
-                injected("Steam", "USD", "1899.00", LocalDate.of(2026, 4, 11)),
-                injected("Mechta", "KZT", "735000", LocalDate.of(2026, 6, 18)),
-                injected("Helios", "KZT", "310000", LocalDate.of(2026, 9, 9)),
-                injected("Europharma", "KZT", "415000", LocalDate.of(2026, 2, 27)),
-                injected("Dodo Pizza", "KZT", "198000", LocalDate.of(2026, 10, 24)));
+                injected("Technodom", "KZT", "890000", inPeriod(2026, 1, 14)),
+                injected("Sulpak", "KZT", "1250000", inPeriod(2026, 3, 2)),
+                injected(format.oneOffMerchants.get(0), "KZT", "640000", inPeriod(2026, 2, 13)),
+                injected(format.oneOffMerchants.get(1), "KZT", "780000", inPeriod(2026, 7, 21)),
+                injected(format.oneOffMerchants.get(2), "EUR", "1450.00", inPeriod(2026, 8, 2)),
+                injected(format.oneOffMerchants.get(3), "KZT", "285000", inPeriod(2026, 5, 9)),
+                injected("Kaspi Magazin", "KZT", "960000", inPeriod(2026, 10, 3)),
+                injected("Steam", "USD", "1899.00", inPeriod(2026, 4, 11)),
+                injected("Mechta", "KZT", "735000", inPeriod(2026, 6, 18)),
+                injected("Helios", "KZT", "310000", inPeriod(2026, 9, 9)),
+                injected("Europharma", "KZT", "415000", inPeriod(2026, 2, 27)),
+                injected("Dodo Pizza", "KZT", "198000", inPeriod(2026, 10, 24)));
+    }
+
+    /** A date written for the CSV year, moved into this format's year. */
+    private LocalDate inPeriod(int year, int month, int day) {
+        return LocalDate.of(year, month, day).minusYears(format.yearsBack);
     }
 
     private Purchase injected(String merchant, String currency, String amount, LocalDate date) {
@@ -239,7 +258,7 @@ public final class DatasetGenerator {
     private List<Purchase> createMonthlyPayments() {
         return MONTHLY_PAYMENTS.stream()
                 .flatMap(payment -> IntStream.range(0, 12).mapToObj(month -> {
-                    LocalDate scheduled = FIRST_DAY.plusMonths(month).withDayOfMonth(payment.dayOfMonth());
+                    LocalDate scheduled = firstDay.plusMonths(month).withDayOfMonth(payment.dayOfMonth());
                     LocalDate booked = clampToPeriod(scheduled.plusDays(random.nextInt(3) - 1));
                     return new Purchase(newReference(), booked, pickIban(), payment.amount(), payment.currency(),
                             payment.merchant());
@@ -248,7 +267,7 @@ public final class DatasetGenerator {
     }
 
     private List<Purchase> createWeeklyPayments() {
-        return Stream.iterate(FIRST_DAY.plusDays(2), date -> !date.isAfter(LAST_DAY), date -> date.plusDays(7))
+        return Stream.iterate(firstDay.plusDays(2), date -> !date.isAfter(lastDay), date -> date.plusDays(7))
                 .map(date -> new Purchase(newReference(), date, ibans.get(0), WEEKLY_AMOUNT_KZT, "KZT",
                         WEEKLY_MERCHANT))
                 .toList();
@@ -427,15 +446,15 @@ public final class DatasetGenerator {
     }
 
     private LocalDate randomDate() {
-        long days = ChronoUnit.DAYS.between(FIRST_DAY, LAST_DAY) + 1;
-        return FIRST_DAY.plusDays(random.nextInt((int) days));
+        long days = ChronoUnit.DAYS.between(firstDay, lastDay) + 1;
+        return firstDay.plusDays(random.nextInt((int) days));
     }
 
     private LocalDate clampToPeriod(LocalDate date) {
-        if (date.isBefore(FIRST_DAY)) {
-            return FIRST_DAY;
+        if (date.isBefore(firstDay)) {
+            return firstDay;
         }
-        return date.isAfter(LAST_DAY) ? LAST_DAY : date;
+        return date.isAfter(lastDay) ? lastDay : date;
     }
 
     private Shop pickShop() {
