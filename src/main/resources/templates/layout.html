@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:fragment="head(titleKey)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{__${titleKey}__} + ' · ' + #{app.name}">SmartBudget-KZ</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="header(active)">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-name" th:text="#{app.name}">SmartBudget-KZ</span>
+        <span class="brand-tag" th:text="#{app.tagline}"></span>
+    </a>
+    <nav class="nav">
+        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'" th:text="#{nav.dashboard}"></a>
+        <a th:href="@{/import}" th:classappend="${active == 'import'} ? 'active'" th:text="#{nav.import}"></a>
+        <a th:href="@{/transactions}" th:classappend="${active == 'transactions'} ? 'active'" th:text="#{nav.transactions}"></a>
+        <a th:href="@{/recurring}" th:classappend="${active == 'recurring'} ? 'active'" th:text="#{nav.recurring}"></a>
+        <a th:href="@{/anomalies}" th:classappend="${active == 'anomalies'} ? 'active'" th:text="#{nav.anomalies}"></a>
+    </nav>
+    <div class="lang">
+        <a th:href="@{''(lang=kk)}" th:text="#{lang.kk}"></a>
+        <a th:href="@{''(lang=ru)}" th:text="#{lang.ru}"></a>
+    </div>
+</header>
+</body>
+</html>

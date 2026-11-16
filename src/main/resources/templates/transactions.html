@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('page.transactions.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('transactions')}"></header>
+<main>
+    <h1 th:text="#{page.transactions.title}"></h1>
+    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+</main>
+</body>
+</html>

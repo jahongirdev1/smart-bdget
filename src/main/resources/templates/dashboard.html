@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('page.dashboard.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('dashboard')}"></header>
+<main>
+    <h1 th:text="#{page.dashboard.title}"></h1>
+    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+</main>
+</body>
+</html>

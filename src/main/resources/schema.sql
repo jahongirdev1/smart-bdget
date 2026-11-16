@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS accounts (
+    id          BIGSERIAL PRIMARY KEY,
+    iban        VARCHAR(34) NOT NULL UNIQUE,
+    owner_label VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS import_batches (
+    id             BIGSERIAL PRIMARY KEY,
+    file_name      VARCHAR(255) NOT NULL,
+    imported_at    TIMESTAMP NOT NULL,
+    rows_total     INT NOT NULL,
+    rows_accepted  INT NOT NULL,
+    rows_rejected  INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+    id           BIGSERIAL PRIMARY KEY,
+    batch_id     BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,
+    account_id   BIGINT NOT NULL REFERENCES accounts (id),
+    booked_on    DATE NOT NULL,
+    amount       NUMERIC(18, 2) NOT NULL,
+    currency     CHAR(3) NOT NULL,
+    amount_kzt   NUMERIC(18, 2) NOT NULL,
+    merchant     VARCHAR(200) NOT NULL,
+    category     VARCHAR(40) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_transactions_booked_on ON transactions (booked_on);
+CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions (category);
+
+CREATE TABLE IF NOT EXISTS rejected_rows (
+    id          BIGSERIAL PRIMARY KEY,
+    batch_id    BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,
+    line_number INT NOT NULL,
+    raw_line    TEXT NOT NULL,
+    reason      VARCHAR(60) NOT NULL
+);
