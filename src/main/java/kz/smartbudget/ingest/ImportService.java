@@ -1,6 +1,7 @@
 package kz.smartbudget.ingest;
 
 import java.util.List;
+import kz.smartbudget.analytics.Categorizer;
 import kz.smartbudget.repo.ImportRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,13 +14,15 @@ public class ImportService {
 
     private final ParserFactory parserFactory;
     private final ParallelCleaner parallelCleaner;
+    private final Categorizer categorizer;
     private final ImportRepository importRepository;
     private final List<ImportListener> listeners;
 
-    public ImportService(ParserFactory parserFactory, ParallelCleaner parallelCleaner,
+    public ImportService(ParserFactory parserFactory, ParallelCleaner parallelCleaner, Categorizer categorizer,
                          ImportRepository importRepository, List<ImportListener> listeners) {
         this.parserFactory = parserFactory;
         this.parallelCleaner = parallelCleaner;
+        this.categorizer = categorizer;
         this.importRepository = importRepository;
         this.listeners = listeners;
     }
@@ -27,7 +30,8 @@ public class ImportService {
     public ImportResult importStatement(String fileName, String content) {
         long startedAt = System.nanoTime();
         List<RawRow> rows = parserFactory.createFor(fileName).parseRows(content);
-        CleaningResult cleaned = parallelCleaner.cleanAll(rows, listeners);
+        CleaningResult cleanedRows = parallelCleaner.cleanAll(rows, listeners);
+        CleaningResult cleaned = cleanedRows.withAccepted(categorizer.categorizeAll(cleanedRows.accepted()));
         long batchId = importRepository.saveImport(fileName, cleaned);
         ImportResult result = new ImportResult(
                 batchId,

@@ -1,0 +1,13 @@
+{
+  "GROCERIES": ["magnum", "small", "galmart", "anvar", "green"],
+  "DINING": ["dodo pizza", "burger king", "line brew", "del papa", "glovo", "wolt", "navat"],
+  "TRANSPORT": ["yandex go", "indrive", "onay", "helios", "sinooil"],
+  "HEALTH": ["europharma", "sadykhan", "invivo"],
+  "SHOPPING": ["kaspi magazin", "technodom", "sulpak", "mechta", "zara", "wildberries", "ozon", "lamoda", "sunlight"],
+  "ENTERTAINMENT": ["kinopark", "chaplin", "steam"],
+  "TELECOM": ["beeline", "kazakhtelecom"],
+  "SUBSCRIPTIONS": ["yandex plus", "netflix", "icloud"],
+  "UTILITIES": ["aqua delivery"],
+  "FITNESS": ["fitness zone"],
+  "TRAVEL": ["air astana", "booking.com"]
+}

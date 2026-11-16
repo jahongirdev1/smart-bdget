@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import kz.smartbudget.model.Category;
+import kz.smartbudget.model.Transaction;
 import kz.smartbudget.repo.TransactionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -57,6 +60,22 @@ class ImportServiceIntegrationTest {
         assertEquals(1500, result.totalRows());
         assertEquals(1355, result.acceptedRows());
         assertEquals(145, result.rejectedRows());
+    }
+
+    @Test
+    void importCategorizesEveryTransactionAndPlantedRecurringMerchants() throws Exception {
+        importService.importStatement("messy.csv", sample("messy.csv"));
+
+        List<Transaction> stored = transactionRepository.findAll();
+
+        assertEquals(0, stored.stream().filter(t -> t.category() == Category.UNCATEGORIZED).count());
+        assertEquals(12, stored.stream().filter(t -> t.merchant().equals("Beeline")).count());
+        assertEquals(12, stored.stream()
+                .filter(t -> t.merchant().equals("Beeline") && t.category() == Category.TELECOM).count());
+        assertEquals(12, stored.stream()
+                .filter(t -> t.merchant().equals("Fitness Zone") && t.category() == Category.FITNESS).count());
+        assertEquals(52, stored.stream()
+                .filter(t -> t.merchant().equals("Aqua Delivery") && t.category() == Category.UTILITIES).count());
     }
 
     @Test
