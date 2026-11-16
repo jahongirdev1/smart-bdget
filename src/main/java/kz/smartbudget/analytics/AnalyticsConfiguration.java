@@ -16,4 +16,14 @@ public class AnalyticsConfiguration {
     SpendingAggregator spendingAggregator() {
         return new SpendingAggregator();
     }
+
+    @Bean
+    RecurringDetector recurringDetector() {
+        return new RecurringDetector();
+    }
+
+    @Bean
+    AnomalyDetector anomalyDetector() {
+        return new AnomalyDetector(List.of(new RobustZScoreRule(), new DuplicateChargeRule(), new NewMerchantLargeRule()));
+    }
 }
