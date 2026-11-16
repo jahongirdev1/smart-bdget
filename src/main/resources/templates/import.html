@@ -5,7 +5,72 @@
 <header th:replace="~{layout :: header('import')}"></header>
 <main>
     <h1 th:text="#{page.import.title}"></h1>
-    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+
+    <p class="notice error" th:if="${errorKey}" th:text="#{${errorKey}}"></p>
+    <p class="notice ok" th:if="${resetDone}" th:text="#{import.reset.done}"></p>
+
+    <div class="grid">
+        <section class="card">
+            <h2 th:text="#{import.upload.title}"></h2>
+            <p class="hint" th:text="#{import.upload.hint}"></p>
+            <form th:action="@{/import}" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".csv,.json" required>
+                <button type="submit" th:text="#{import.upload.button}"></button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 th:text="#{import.sample.title}"></h2>
+            <form th:each="name : ${sampleFiles}" th:action="@{/import/sample}" method="post" class="row">
+                <input type="hidden" name="name" th:value="${name}">
+                <span class="file-name" th:text="${name}"></span>
+                <button type="submit" th:text="#{import.sample.button}"></button>
+            </form>
+            <form th:action="@{/import/reset}" method="post">
+                <button type="submit" class="secondary" th:text="#{import.reset.button}"></button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card" th:if="${result}">
+        <h2 th:text="#{import.result.title}"></h2>
+        <dl class="stats">
+            <div><dt th:text="#{import.result.file}"></dt><dd th:text="${result.fileName}"></dd></div>
+            <div><dt th:text="#{import.result.total}"></dt><dd th:text="${result.totalRows}"></dd></div>
+            <div><dt th:text="#{import.result.accepted}"></dt><dd th:text="${result.acceptedRows}"></dd></div>
+            <div><dt th:text="#{import.result.rejected}"></dt><dd th:text="${result.rejectedRows}"></dd></div>
+        </dl>
+
+        <table class="table" th:if="${!result.rejectedByReason.isEmpty()}">
+            <thead>
+            <tr><th th:text="#{import.reason.header}"></th><th class="num" th:text="#{import.count.header}"></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${result.rejectedByReason}">
+                <td th:text="#{'reason.' + ${entry.key.name()}}"></td>
+                <td class="num" th:text="${entry.value}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3 th:if="${!result.rejectedSample.isEmpty()}" th:text="#{import.rejected.title}"></h3>
+        <table class="table" th:if="${!result.rejectedSample.isEmpty()}">
+            <thead>
+            <tr>
+                <th class="num" th:text="#{import.line}"></th>
+                <th th:text="#{import.reason.header}"></th>
+                <th th:text="#{import.raw}"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${result.rejectedSample}">
+                <td class="num" th:text="${row.lineNumber}"></td>
+                <td th:text="#{'reason.' + ${row.reason.name()}}"></td>
+                <td class="mono" th:text="${row.rawText}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 </main>
 </body>
 </html>

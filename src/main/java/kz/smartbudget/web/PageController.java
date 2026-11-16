@@ -11,11 +11,6 @@ public class PageController {
         return "dashboard";
     }
 
-    @GetMapping("/import")
-    public String showImport() {
-        return "import";
-    }
-
     @GetMapping("/transactions")
     public String showTransactions() {
         return "transactions";
