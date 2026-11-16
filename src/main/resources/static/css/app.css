@@ -156,6 +156,25 @@ main .kpis > section.card { margin: 0; }
 .column:hover::after, .column:focus-visible::after, .ranked li:hover::after, .ranked li:focus-visible::after { opacity: 1; }
 @media (max-width: 560px) { .x-label { display: none; } .chart { margin-bottom: 12px; } }
 
+.filters { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+.filters input, .filters select {
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+}
+.filter-actions { display: flex; gap: 8px; align-items: center; }
+.button-link.secondary { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.summary-line { margin: 0 0 12px; }
+.table-scroll { overflow-x: auto; }
+.pager { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 16px; }
+.pager a { color: var(--accent); text-decoration: none; }
+.badge { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: .8rem; }
+.rules { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: .88rem; }
+
 .table-view { margin-top: 12px; }
 .table-view summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
 

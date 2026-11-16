@@ -5,7 +5,108 @@
 <header th:replace="~{layout :: header('transactions')}"></header>
 <main>
     <h1 th:text="#{page.transactions.title}"></h1>
-    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+
+    <section class="card">
+        <form class="filters" method="get" th:action="@{/transactions}">
+            <label>
+                <span th:text="#{tx.filter.category}"></span>
+                <select name="category">
+                    <option value="" th:text="#{tx.filter.any}"></option>
+                    <option th:each="category : ${categories}" th:value="${category}"
+                            th:selected="${query.category == category}" th:text="#{'category.' + ${category}}"></option>
+                </select>
+            </label>
+            <label>
+                <span th:text="#{tx.filter.preset}"></span>
+                <select name="preset">
+                    <option value="" th:text="#{tx.filter.any}"></option>
+                    <option th:each="key : ${presetKeys}" th:value="${key}" th:selected="${query.preset == key}"
+                            th:text="#{'preset.' + ${key}}"></option>
+                </select>
+            </label>
+            <label>
+                <span th:text="#{tx.filter.min}"></span>
+                <input type="number" name="minKzt" min="0" step="1" th:value="${query.minKzt}">
+            </label>
+            <label>
+                <span th:text="#{tx.filter.max}"></span>
+                <input type="number" name="maxKzt" min="0" step="1" th:value="${query.maxKzt}">
+            </label>
+            <label>
+                <span th:text="#{tx.filter.from}"></span>
+                <input type="date" name="from" th:value="${query.from}">
+            </label>
+            <label>
+                <span th:text="#{tx.filter.to}"></span>
+                <input type="date" name="to" th:value="${query.to}">
+            </label>
+            <label>
+                <span th:text="#{tx.filter.merchant}"></span>
+                <input type="text" name="merchant" th:value="${query.merchant}">
+            </label>
+            <label>
+                <span th:text="#{tx.filter.currency}"></span>
+                <select name="currency">
+                    <option value="" th:text="#{tx.filter.any}"></option>
+                    <option th:each="code : ${ {'KZT', 'USD', 'EUR', 'RUB'} }" th:value="${code}"
+                            th:selected="${query.currency == code}" th:text="${code}"></option>
+                </select>
+            </label>
+            <div class="filter-actions">
+                <button type="submit" th:text="#{tx.filter.apply}"></button>
+                <a class="button-link secondary" th:href="@{/transactions}" th:text="#{tx.filter.reset}"></a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" th:if="${matchCount == 0}">
+        <p class="empty" th:text="#{tx.result.none}"></p>
+    </section>
+
+    <section class="card" th:if="${matchCount > 0}">
+        <p class="summary-line">
+            <span th:text="#{tx.result.count}"></span>
+            <strong th:text="${#numbers.formatInteger(matchCount, 1, 'WHITESPACE')}"></strong>
+            <span class="muted">·</span>
+            <span th:text="#{tx.result.total}"></span>
+            <strong><span th:text="${#numbers.formatInteger(matchTotalKzt, 1, 'WHITESPACE')}"></span> ₸</strong>
+        </p>
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="#{tx.col.date}"></th>
+                    <th th:text="#{tx.col.merchant}"></th>
+                    <th th:text="#{tx.col.category}"></th>
+                    <th class="num" th:text="#{tx.col.original}"></th>
+                    <th class="num" th:text="#{tx.col.amount}"></th>
+                    <th th:text="#{tx.col.account}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${rows}">
+                    <td th:text="${#temporals.format(row.bookedOn, 'dd.MM.yyyy')}"></td>
+                    <td th:text="${row.merchant}"></td>
+                    <td th:text="#{'category.' + ${row.category.name()}}"></td>
+                    <td class="num"><span th:text="${#numbers.formatDecimal(row.original.amount, 1, 'WHITESPACE', 2, 'COMMA')}"></span>
+                        <span class="muted" th:text="${row.original.currency.currencyCode}"></span></td>
+                    <td class="num"><span th:text="${#numbers.formatDecimal(row.amountKzt, 1, 'WHITESPACE', 2, 'COMMA')}"></span> ₸</td>
+                    <td class="mono" th:text="${row.account.iban.masked()}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pager" th:if="${pageCount > 1}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/transactions(page=${currentPage - 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency})}"
+               th:text="#{tx.page.prev}"></a>
+            <span class="muted" th:text="${currentPage} + ' / ' + ${pageCount}"></span>
+            <a th:if="${currentPage < pageCount}"
+               th:href="@{/transactions(page=${currentPage + 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency})}"
+               th:text="#{tx.page.next}"></a>
+        </nav>
+    </section>
 </main>
 </body>
 </html>

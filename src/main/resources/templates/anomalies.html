@@ -5,7 +5,51 @@
 <header th:replace="~{layout :: header('anomalies')}"></header>
 <main>
     <h1 th:text="#{page.anomalies.title}"></h1>
-    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+
+    <section class="card" th:if="${flagged.isEmpty()}">
+        <p class="empty" th:text="#{page.empty}"></p>
+    </section>
+
+    <th:block th:unless="${flagged.isEmpty()}">
+        <section class="card">
+            <p class="kpi-label" th:text="#{anom.count}"></p>
+            <p class="kpi-value" th:text="${#numbers.formatInteger(flaggedCount, 1, 'WHITESPACE')}"></p>
+            <p class="hint" th:if="${flaggedCount > shownLimit}" th:text="#{anom.limit(${shownLimit})}"></p>
+            <ul class="rules">
+                <li th:text="#{anom.reason.HIGH_AMOUNT.rule}"></li>
+                <li th:text="#{anom.reason.DUPLICATE_CHARGE.rule}"></li>
+                <li th:text="#{anom.reason.NEW_MERCHANT_LARGE.rule}"></li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{tx.col.date}"></th>
+                        <th th:text="#{tx.col.merchant}"></th>
+                        <th th:text="#{tx.col.category}"></th>
+                        <th class="num" th:text="#{tx.col.amount}"></th>
+                        <th th:text="#{anom.col.reason}"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${flagged}">
+                        <td th:text="${#temporals.format(item.transaction.bookedOn, 'dd.MM.yyyy')}"></td>
+                        <td th:text="${item.transaction.merchant}"></td>
+                        <td th:text="#{'category.' + ${item.transaction.category.name()}}"></td>
+                        <td class="num"><span th:text="${#numbers.formatInteger(item.transaction.amountKzt, 1, 'WHITESPACE')}"></span> ₸</td>
+                        <td>
+                            <span class="badge" th:each="reason : ${item.reasons}"
+                                  th:text="#{'anom.reason.' + ${reason.name()}}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </th:block>
 </main>
 </body>
 </html>

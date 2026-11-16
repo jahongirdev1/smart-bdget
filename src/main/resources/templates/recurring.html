@@ -5,7 +5,45 @@
 <header th:replace="~{layout :: header('recurring')}"></header>
 <main>
     <h1 th:text="#{page.recurring.title}"></h1>
-    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+
+    <section class="card" th:if="${payments.isEmpty()}">
+        <p class="empty" th:text="#{page.empty}"></p>
+    </section>
+
+    <th:block th:unless="${payments.isEmpty()}">
+        <section class="card">
+            <p class="kpi-label" th:text="#{rec.total}"></p>
+            <p class="kpi-value"><span th:text="${#numbers.formatInteger(monthlyTotalKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            <p class="hint" th:text="#{rec.rule}"></p>
+        </section>
+
+        <section class="card">
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{tx.col.merchant}"></th>
+                        <th th:text="#{rec.col.period}"></th>
+                        <th class="num" th:text="#{rec.col.amount}"></th>
+                        <th class="num" th:text="#{rec.col.count}"></th>
+                        <th th:text="#{rec.col.next}"></th>
+                        <th class="num" th:text="#{rec.col.monthly}"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${payments}">
+                        <td th:text="${payment.merchant}"></td>
+                        <td th:text="#{'rec.period.' + ${payment.period.name()}}"></td>
+                        <td class="num"><span th:text="${#numbers.formatInteger(payment.typicalAmountKzt, 1, 'WHITESPACE')}"></span> ₸</td>
+                        <td class="num" th:text="${payment.occurrences}"></td>
+                        <td th:text="${#temporals.format(payment.nextExpectedOn, 'dd.MM.yyyy')}"></td>
+                        <td class="num"><span th:text="${#numbers.formatInteger(payment.monthlyCostKzt, 1, 'WHITESPACE')}"></span> ₸</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </th:block>
 </main>
 </body>
 </html>
