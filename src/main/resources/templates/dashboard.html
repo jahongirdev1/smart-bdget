@@ -5,7 +5,103 @@
 <header th:replace="~{layout :: header('dashboard')}"></header>
 <main>
     <h1 th:text="#{page.dashboard.title}"></h1>
-    <div class="card"><p class="empty" th:text="#{page.empty}"></p></div>
+
+    <section class="card" th:if="${page.summary.empty}">
+        <p class="empty" th:text="#{page.empty}"></p>
+        <a class="button-link" th:href="@{/import}" th:text="#{dash.empty.cta}"></a>
+    </section>
+
+    <th:block th:unless="${page.summary.empty}">
+        <section class="card hero">
+            <p class="kpi-label" th:text="#{dash.total.label}"></p>
+            <p class="hero-figure"><span th:text="${#numbers.formatInteger(page.summary.totalKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            <p class="hint" th:text="#{dash.total.note}"></p>
+        </section>
+
+        <div class="kpis">
+            <section class="card">
+                <p class="kpi-label" th:text="#{dash.count}"></p>
+                <p class="kpi-value" th:text="${#numbers.formatInteger(page.summary.transactionCount, 1, 'WHITESPACE')}"></p>
+            </section>
+            <section class="card">
+                <p class="kpi-label" th:text="#{dash.average}"></p>
+                <p class="kpi-value"><span th:text="${#numbers.formatInteger(page.summary.averagePerMonthKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            </section>
+            <section class="card" th:if="${!page.categories.isEmpty()}">
+                <p class="kpi-label" th:text="#{dash.topCategory}"></p>
+                <p class="kpi-value">
+                    <span th:text="#{'category.' + ${page.categories[0].share.category.name()}}"></span>
+                    <span class="kpi-sub" th:text="${#numbers.formatDecimal(page.categories[0].share.percent, 1, 'WHITESPACE', 1, 'COMMA')} + '%'"></span>
+                </p>
+            </section>
+        </div>
+
+        <section class="card">
+            <h2 th:text="#{dash.monthly.title}"></h2>
+            <div class="chart" role="img" th:aria-label="#{dash.monthly.title}">
+                <div class="y-axis">
+                    <span th:each="tick : ${page.ticks}" th:style="'bottom:' + ${tick.positionPercent} + '%'" th:text="${tick.label}"></span>
+                </div>
+                <div class="plot">
+                    <div class="gridline" th:each="tick : ${page.ticks}" th:style="'bottom:' + ${tick.positionPercent} + '%'"></div>
+                    <div class="columns">
+                        <div class="column" tabindex="0" th:each="month : ${page.months}"
+                             th:attr="data-tip=${month.label + ': ' + month.amountText}">
+                            <span class="bar" th:style="'height:' + ${month.heightPercent} + '%'"></span>
+                            <span class="x-label" th:text="${month.label}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <details class="table-view">
+                <summary th:text="#{dash.tableview}"></summary>
+                <table class="table">
+                    <thead><tr><th th:text="#{dash.month}"></th><th class="num" th:text="#{dash.amount}"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="month : ${page.months}">
+                        <td th:text="${month.label}"></td>
+                        <td class="num" th:text="${month.amountText}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </section>
+
+        <section class="card">
+            <h2 th:text="#{dash.categories.title}"></h2>
+            <ol class="ranked">
+                <li th:each="bar : ${page.categories}" tabindex="0"
+                    th:attr="data-tip=${#numbers.formatInteger(bar.share.totalKzt, 1, 'WHITESPACE') + ' ₸'}">
+                    <span class="r-name" th:text="#{'category.' + ${bar.share.category.name()}}"></span>
+                    <span class="r-track"><span class="r-bar" th:style="'width:' + ${bar.widthPercent} + '%'"></span></span>
+                    <span class="r-value">
+                        <span th:text="${#numbers.formatInteger(bar.share.totalKzt, 1, 'WHITESPACE')}"></span> ₸
+                        <span class="muted" th:text="${#numbers.formatDecimal(bar.share.percent, 1, 'WHITESPACE', 1, 'COMMA')} + '%'"></span>
+                    </span>
+                </li>
+            </ol>
+        </section>
+
+        <section class="card">
+            <h2 th:text="#{dash.merchants.title}"></h2>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="#{dash.merchant}"></th>
+                    <th class="num" th:text="#{dash.count.short}"></th>
+                    <th class="num" th:text="#{dash.amount}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="merchant : ${page.summary.topMerchants}">
+                    <td th:text="${merchant.merchant}"></td>
+                    <td class="num" th:text="${merchant.transactionCount}"></td>
+                    <td class="num"><span th:text="${#numbers.formatInteger(merchant.totalKzt, 1, 'WHITESPACE')}"></span> ₸</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
 </main>
 </body>
 </html>

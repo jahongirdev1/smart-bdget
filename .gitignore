@@ -33,6 +33,7 @@ build/
 .vscode/
 
 ### Agent tooling ###
+.playwright-mcp/
 .agents/
 .claude/
 skills-lock.json

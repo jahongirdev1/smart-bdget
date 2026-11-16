@@ -5,6 +5,10 @@
     --muted: #6b7380;
     --accent: #0b6e6e;
     --line: #e2ded4;
+    --series-1: #2a78d6;
+    --grid: #e1e0d9;
+    --axis-ink: #898781;
+    --surface-ink: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,6 +19,9 @@
         --muted: #98a1ae;
         --accent: #4fc3c3;
         --line: #2b333f;
+        --series-1: #3987e5;
+        --grid: #2c2c2a;
+        --axis-ink: #898781;
     }
 }
 
@@ -51,6 +58,11 @@ body {
 .nav a.active { background: var(--accent); color: var(--surface); }
 .nav a:hover:not(.active), .lang a:hover { background: var(--line); }
 .lang { display: flex; gap: 4px; }
+@media (max-width: 720px) {
+    .brand { flex: 1 1 0; min-width: 0; }
+    .lang { order: 2; }
+    .nav { order: 3; flex: 1 1 100%; }
+}
 
 main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
 h1 { margin: 0 0 16px; font-size: 1.5rem; }
@@ -100,3 +112,56 @@ button:hover { opacity: .88; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .mono { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 section.card + section.card { margin-top: 16px; }
+
+main > section.card, main > .kpis { margin-bottom: 16px; }
+main > section.card + section.card { margin-top: 0; }
+.button-link { display: inline-block; padding: 8px 14px; border-radius: 6px; background: var(--accent); color: var(--surface-ink); text-decoration: none; }
+
+.kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+main .kpis > section.card { margin: 0; }
+.kpi-label { margin: 0; color: var(--muted); font-size: .85rem; }
+.kpi-value { margin: 4px 0 0; font-size: 1.5rem; font-weight: 600; }
+.kpi-sub { color: var(--muted); font-size: .95rem; font-weight: 400; margin-left: 6px; }
+.hero-figure { margin: 4px 0 8px; font-size: 3rem; font-weight: 700; line-height: 1.1; }
+.muted { color: var(--muted); }
+
+.chart { display: grid; grid-template-columns: 64px 1fr; height: 240px; margin: 8px 0 36px; }
+.y-axis { position: relative; color: var(--axis-ink); font-size: .75rem; }
+.y-axis span { position: absolute; right: 8px; transform: translateY(50%); white-space: nowrap; }
+.plot { position: relative; }
+.gridline { position: absolute; left: 0; right: 0; height: 1px; background: var(--grid); }
+.columns { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+.column { position: relative; flex: 1; height: 100%; display: flex; justify-content: center; align-items: flex-end; outline-offset: -2px; }
+.bar { width: min(24px, 70%); background: var(--series-1); border-radius: 4px 4px 0 0; }
+.x-label { position: absolute; top: calc(100% + 8px); font-size: .72rem; color: var(--axis-ink); white-space: nowrap; }
+.column:hover .bar, .column:focus-visible .bar { opacity: .85; }
+.column::after, .ranked li::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: .8rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+}
+.column:nth-child(-n+3)::after { left: 0; transform: none; }
+.column:nth-last-child(-n+3)::after { left: auto; right: 0; transform: none; }
+.column:hover::after, .column:focus-visible::after, .ranked li:hover::after, .ranked li:focus-visible::after { opacity: 1; }
+@media (max-width: 560px) { .x-label { display: none; } .chart { margin-bottom: 12px; } }
+
+.table-view { margin-top: 12px; }
+.table-view summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+
+.ranked { list-style: none; margin: 8px 0 0; padding: 0; }
+.ranked li { position: relative; display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; padding: 5px 0; }
+.r-track { height: 14px; }
+.r-bar { display: block; height: 100%; min-width: 2px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.r-value { text-align: right; font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) { .ranked li { grid-template-columns: 1fr auto; } .r-track { grid-column: 1 / -1; order: 3; } }
