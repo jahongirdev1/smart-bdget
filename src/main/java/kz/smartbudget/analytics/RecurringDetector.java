@@ -14,7 +14,7 @@ import kz.smartbudget.model.MerchantNames;
 import kz.smartbudget.model.Transaction;
 
 /**
- * A merchant is recurring when it has at least three payments, the median gap fits a weekly or monthly rhythm,
+ * A merchant is recurring when it has at least three expense payments, the median gap fits a weekly or monthly rhythm,
  * and at least 80% of payments are within 5% of the median amount.
  */
 public final class RecurringDetector {
@@ -25,6 +25,7 @@ public final class RecurringDetector {
 
     public List<RecurringPayment> detectRecurringPayments(List<Transaction> transactions) {
         return transactions.stream()
+                .filter(Transaction::isExpense)
                 .collect(Collectors.groupingBy(transaction -> MerchantNames.keyOf(transaction.merchant())))
                 .values().stream()
                 .filter(group -> group.size() >= MIN_OCCURRENCES)

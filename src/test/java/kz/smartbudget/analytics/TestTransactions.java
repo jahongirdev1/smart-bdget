@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 import kz.smartbudget.model.Account;
 import kz.smartbudget.model.Category;
+import kz.smartbudget.model.Flow;
 import kz.smartbudget.model.Iban;
 import kz.smartbudget.model.Money;
 import kz.smartbudget.model.Transaction;
@@ -31,6 +32,19 @@ public final class TestTransactions {
                 .amountKzt(new BigDecimal(amount))
                 .merchant(merchant)
                 .category(category)
+                .build();
+    }
+
+    public static Transaction income(Account account, String reference, String date, String payer, String amount) {
+        return Transaction.builder()
+                .reference(reference)
+                .account(account)
+                .bookedOn(LocalDate.parse(date))
+                .flow(Flow.INCOME)
+                .original(new Money(new BigDecimal(amount), Currency.getInstance("KZT")))
+                .amountKzt(new BigDecimal(amount))
+                .merchant(payer)
+                .category(Category.INCOME)
                 .build();
     }
 

@@ -16,8 +16,9 @@ public final class AnomalyDetector {
     }
 
     public List<FlaggedTransaction> detectAnomalies(List<Transaction> transactions) {
+        List<Transaction> expenses = transactions.stream().filter(Transaction::isExpense).toList();
         return rules.stream()
-                .flatMap(rule -> rule.findAnomalies(transactions).stream())
+                .flatMap(rule -> rule.findAnomalies(expenses).stream())
                 .collect(Collectors.groupingBy(
                         anomaly -> anomaly.transaction().reference(),
                         LinkedHashMap::new,

@@ -9,7 +9,8 @@ public class AnalyticsConfiguration {
 
     @Bean
     Categorizer categorizer() {
-        return new Categorizer(List.of(KeywordStrategy.loadFromClasspath(), new OtherFallbackStrategy()));
+        return new Categorizer(List.of(
+                new IncomeStrategy(), KeywordStrategy.loadFromClasspath(), new OtherFallbackStrategy()));
     }
 
     @Bean

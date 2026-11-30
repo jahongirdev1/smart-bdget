@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     category     VARCHAR(40) NOT NULL
 );
 
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS flow VARCHAR(10) NOT NULL DEFAULT 'EXPENSE';
+
 CREATE INDEX IF NOT EXISTS idx_transactions_booked_on ON transactions (booked_on);
 CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions (category);
 

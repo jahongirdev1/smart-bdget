@@ -21,7 +21,9 @@ public final class SpendingAggregator {
     private static final int TOP_MERCHANT_LIMIT = 10;
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
-    public DashboardSummary summarize(List<Transaction> transactions) {
+    /** Spending only: income rows are left out of every total. */
+    public DashboardSummary summarize(List<Transaction> statementRows) {
+        List<Transaction> transactions = statementRows.stream().filter(Transaction::isExpense).toList();
         BigDecimal total = totalKzt(transactions);
         SortedMap<YearMonth, BigDecimal> monthly = totalByMonth(transactions);
         BigDecimal averagePerMonth = monthly.isEmpty()

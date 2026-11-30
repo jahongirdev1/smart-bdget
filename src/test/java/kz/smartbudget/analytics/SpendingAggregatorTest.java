@@ -1,5 +1,6 @@
 package kz.smartbudget.analytics;
 
+import static kz.smartbudget.analytics.TestTransactions.income;
 import static kz.smartbudget.analytics.TestTransactions.kzt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.stream.Stream;
 import kz.smartbudget.model.Category;
 import kz.smartbudget.model.Transaction;
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,17 @@ class SpendingAggregatorTest {
         assertEquals(new BigDecimal("3000.00"), summary.averagePerMonthKzt());
         assertEquals(new BigDecimal("75.0"), summary.categoryShares().get(0).percent());
         assertEquals(new BigDecimal("25.0"), summary.categoryShares().get(1).percent());
+    }
+
+    @Test
+    void summaryLeavesIncomeOut() {
+        List<Transaction> withIncome = Stream.concat(sample.stream(),
+                Stream.of(income(TestTransactions.ACCOUNT, "R4", "2026-02-10", "Kaspi Pay", "900000"))).toList();
+
+        DashboardSummary summary = aggregator.summarize(withIncome);
+
+        assertEquals(3, summary.transactionCount());
+        assertEquals(new BigDecimal("6000.00"), summary.totalKzt());
     }
 
     @Test

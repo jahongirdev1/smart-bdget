@@ -9,5 +9,6 @@
   "SUBSCRIPTIONS": ["yandex plus", "netflix", "icloud"],
   "UTILITIES": ["aqua delivery"],
   "FITNESS": ["fitness zone"],
+  "TAXES": ["угд", "кгд", "ugd", "kgd", "налог", "салық"],
   "TRAVEL": ["air astana", "booking.com", "emirates", "hilton almaty"]
 }

@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 import kz.smartbudget.model.Account;
 import kz.smartbudget.model.Category;
+import kz.smartbudget.model.Flow;
 import kz.smartbudget.model.Iban;
 import kz.smartbudget.model.Money;
 import kz.smartbudget.model.Transaction;
@@ -23,10 +24,10 @@ public class TransactionRepository {
     private static final int BATCH_SIZE = 1000;
     private static final String INSERT = """
             INSERT INTO transactions
-                (batch_id, reference, account_id, booked_on, amount, currency, amount_kzt, merchant, category)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""";
+                (batch_id, reference, account_id, booked_on, flow, amount, currency, amount_kzt, merchant, category)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""";
     private static final String SELECT_ALL = """
-            SELECT t.reference, t.booked_on, t.amount, t.currency, t.amount_kzt, t.merchant, t.category,
+            SELECT t.reference, t.booked_on, t.flow, t.amount, t.currency, t.amount_kzt, t.merchant, t.category,
                    a.iban, a.owner_label
             FROM transactions t JOIN accounts a ON a.id = t.account_id
             ORDER BY t.booked_on, t.id""";
@@ -72,11 +73,12 @@ public class TransactionRepository {
         insert.setString(2, transaction.reference());
         insert.setLong(3, accountId);
         insert.setObject(4, transaction.bookedOn(), Types.DATE);
-        insert.setBigDecimal(5, transaction.original().amount());
-        insert.setString(6, transaction.original().currency().getCurrencyCode());
-        insert.setBigDecimal(7, transaction.amountKzt());
-        insert.setString(8, transaction.merchant());
-        insert.setString(9, transaction.category().name());
+        insert.setString(5, transaction.flow().name());
+        insert.setBigDecimal(6, transaction.original().amount());
+        insert.setString(7, transaction.original().currency().getCurrencyCode());
+        insert.setBigDecimal(8, transaction.amountKzt());
+        insert.setString(9, transaction.merchant());
+        insert.setString(10, transaction.category().name());
     }
 
     private static Transaction readTransaction(ResultSet row) throws SQLException {
@@ -86,6 +88,7 @@ public class TransactionRepository {
                 .reference(row.getString("reference"))
                 .account(account)
                 .bookedOn(row.getObject("booked_on", java.time.LocalDate.class))
+                .flow(Flow.valueOf(row.getString("flow")))
                 .original(original)
                 .amountKzt(row.getBigDecimal("amount_kzt"))
                 .merchant(row.getString("merchant"))

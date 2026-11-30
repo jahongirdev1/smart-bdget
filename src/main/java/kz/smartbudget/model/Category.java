@@ -12,6 +12,8 @@ public enum Category {
     ENTERTAINMENT,
     TRAVEL,
     FITNESS,
+    TAXES,
+    INCOME,
     OTHER,
     UNCATEGORIZED
 }

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import kz.smartbudget.model.Flow;
 import kz.smartbudget.model.Transaction;
 import org.junit.jupiter.api.Test;
 
@@ -37,10 +38,21 @@ class RowCleanerTest {
     }
 
     @Test
-    void readsSpacedCommaAmountAndDropsSign() {
+    void readsSpacedCommaAmountWithMinusAsExpense() {
         Transaction transaction = accepted("R1", "2026-01-02", IBAN, "-12 500,50", "KZT", "Magnum");
 
         assertEquals(new BigDecimal("12500.50"), transaction.original().amount());
+        assertEquals(Flow.EXPENSE, transaction.flow());
+    }
+
+    @Test
+    void readsAmountWithoutMinusOrWithPlusAsIncome() {
+        Transaction unsigned = accepted("R1", "2026-01-02", IBAN, "350000.00", "KZT", "Kaspi Pay");
+        Transaction plus = accepted("R2", "2026-01-02", IBAN, "+350 000,00", "KZT", "Kaspi Pay");
+
+        assertEquals(Flow.INCOME, unsigned.flow());
+        assertEquals(Flow.INCOME, plus.flow());
+        assertEquals(new BigDecimal("350000.00"), plus.original().amount());
     }
 
     @Test

@@ -358,7 +358,7 @@ public final class DatasetGenerator {
     }
 
     private String formatAmount(BigDecimal amount) {
-        String sign = random.nextInt(10) < 8 ? "-" : "";
+        String sign = "-";
         String plain = amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
         if (random.nextInt(4) != 0) {
             return sign + plain;

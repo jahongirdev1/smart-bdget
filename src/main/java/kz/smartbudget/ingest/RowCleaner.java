@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import kz.smartbudget.model.Account;
+import kz.smartbudget.model.Flow;
 import kz.smartbudget.model.Iban;
 import kz.smartbudget.model.MerchantNames;
 import kz.smartbudget.model.Money;
@@ -20,6 +21,9 @@ import org.springframework.stereotype.Component;
 /** Turns one raw row into a transaction or a rejection; stateless, so chunks can be cleaned in parallel. */
 @Component
 public class RowCleaner {
+
+    private record SignedAmount(Flow flow, BigDecimal value) {
+    }
 
     private static final List<String> HEADER =
             List.of("reference", "date", "account", "amount", "currency", "merchant");
@@ -56,17 +60,18 @@ public class RowCleaner {
         }
         LocalDate bookedOn = parseDate(fields.get(1));
         Account account = parseAccount(fields.get(2));
-        BigDecimal amount = parseAmount(fields.get(3));
+        SignedAmount amount = parseAmount(fields.get(3));
         Currency currency = parseCurrency(fields.get(4));
         String merchant = MerchantNames.normalize(fields.get(5));
         if (merchant.isEmpty()) {
             throw new RowRejectedException(RejectionReason.MISSING_MERCHANT);
         }
-        Money original = new Money(amount, currency);
+        Money original = new Money(amount.value(), currency);
         return Transaction.builder()
                 .reference(reference)
                 .account(account)
                 .bookedOn(bookedOn)
+                .flow(amount.flow())
                 .original(original)
                 .amountKzt(exchangeRates.toKzt(original))
                 .merchant(merchant)
@@ -111,14 +116,15 @@ public class RowCleaner {
         }
     }
 
-    /** Drops the statement sign (debits may be written with or without a minus) and reads "12 500,50" as 12500.50. */
-    private static BigDecimal parseAmount(String text) {
+    /** Reads "-12 500,50" as an expense of 12500.50. */
+    private static SignedAmount parseAmount(String text) {
         String digits = SPACES.matcher(text).replaceAll("").replace(',', '.');
-        String unsigned = digits.startsWith("-") ? digits.substring(1) : digits;
+        Flow flow = digits.startsWith("-") ? Flow.EXPENSE : Flow.INCOME;
+        String unsigned = digits.startsWith("-") || digits.startsWith("+") ? digits.substring(1) : digits;
         if (!AMOUNT.matcher(unsigned).matches()) {
             throw new RowRejectedException(RejectionReason.BAD_AMOUNT);
         }
-        return new BigDecimal(unsigned);
+        return new SignedAmount(flow, new BigDecimal(unsigned));
     }
 
     private static Currency parseCurrency(String text) {

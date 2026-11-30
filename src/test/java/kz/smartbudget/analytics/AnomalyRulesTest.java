@@ -1,6 +1,7 @@
 package kz.smartbudget.analytics;
 
 import static kz.smartbudget.analytics.TestTransactions.OTHER_ACCOUNT;
+import static kz.smartbudget.analytics.TestTransactions.income;
 import static kz.smartbudget.analytics.TestTransactions.kzt;
 import static kz.smartbudget.analytics.TestTransactions.onAccount;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -114,6 +115,17 @@ class AnomalyRulesTest {
                 kzt("t2", "2026-02-10", "TECHNODOM", Category.SHOPPING, "300000"));
 
         assertEquals(List.of("big"), referencesOf(new NewMerchantLargeRule().findAnomalies(all)));
+    }
+
+    @Test
+    void detectorNeverFlagsIncome() {
+        Transaction expense = kzt("expense", "2026-01-10", "Air Astana", Category.TRAVEL, "300000");
+        Transaction received = income(TestTransactions.ACCOUNT, "income", "2026-01-10", "Kaspi Pay", "900000");
+
+        List<FlaggedTransaction> flagged = new AnomalyDetector(List.of(new NewMerchantLargeRule()))
+                .detectAnomalies(List.of(expense, received));
+
+        assertEquals(List.of("expense"), flagged.stream().map(item -> item.transaction().reference()).toList());
     }
 
     @Test

@@ -9,6 +9,7 @@ public record Transaction(
         String reference,
         Account account,
         LocalDate bookedOn,
+        Flow flow,
         Money original,
         BigDecimal amountKzt,
         String merchant,
@@ -18,6 +19,7 @@ public record Transaction(
         Objects.requireNonNull(reference, "reference");
         Objects.requireNonNull(account, "account");
         Objects.requireNonNull(bookedOn, "bookedOn");
+        Objects.requireNonNull(flow, "flow");
         Objects.requireNonNull(original, "original");
         Objects.requireNonNull(amountKzt, "amountKzt");
         Objects.requireNonNull(merchant, "merchant");
@@ -33,7 +35,11 @@ public record Transaction(
     }
 
     public Transaction withCategory(Category newCategory) {
-        return new Transaction(reference, account, bookedOn, original, amountKzt, merchant, newCategory);
+        return new Transaction(reference, account, bookedOn, flow, original, amountKzt, merchant, newCategory);
+    }
+
+    public boolean isExpense() {
+        return flow == Flow.EXPENSE;
     }
 
     public static Builder builder() {
@@ -45,6 +51,7 @@ public record Transaction(
         private String reference;
         private Account account;
         private LocalDate bookedOn;
+        private Flow flow = Flow.EXPENSE;
         private Money original;
         private BigDecimal amountKzt;
         private String merchant;
@@ -65,6 +72,11 @@ public record Transaction(
 
         public Builder bookedOn(LocalDate value) {
             this.bookedOn = value;
+            return this;
+        }
+
+        public Builder flow(Flow value) {
+            this.flow = value;
             return this;
         }
 
@@ -89,7 +101,7 @@ public record Transaction(
         }
 
         public Transaction build() {
-            return new Transaction(reference, account, bookedOn, original, amountKzt, merchant, category);
+            return new Transaction(reference, account, bookedOn, flow, original, amountKzt, merchant, category);
         }
     }
 }

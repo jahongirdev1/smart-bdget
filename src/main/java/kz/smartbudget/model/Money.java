@@ -5,7 +5,7 @@ import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.Objects;
 
-/** A non-negative spent amount; statement signs are dropped before this type is built. */
+/** A non-negative amount; the statement sign becomes {@link Transaction#flow()}. */
 public record Money(BigDecimal amount, Currency currency) {
 
     public Money {
