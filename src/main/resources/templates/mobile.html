@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('page.mobile.title')}"></head>
+<body class="mobile-preview">
+<a class="preview-exit" th:href="@{/}" th:text="#{mobile.desktop}"></a>
+<div class="phone">
+    <div class="phone-notch"></div>
+    <iframe class="phone-screen" th:src="@{/}" th:title="#{app.name}"></iframe>
+</div>
+</body>
+</html>
