@@ -58,6 +58,17 @@ CREATE TABLE IF NOT EXISTS receivables (
     note         VARCHAR(500)
 );
 
+CREATE TABLE IF NOT EXISTS loans (
+    id                  BIGSERIAL PRIMARY KEY,
+    lender              VARCHAR(100) NOT NULL,
+    principal_kzt       NUMERIC(18, 2) NOT NULL CHECK (principal_kzt > 0),
+    annual_rate_percent NUMERIC(4, 2) NOT NULL CHECK (annual_rate_percent >= 0),
+    term_months         INT NOT NULL CHECK (term_months BETWEEN 1 AND 360),
+    issued_on           DATE NOT NULL,
+    statement_keyword   VARCHAR(100) NOT NULL,
+    note                VARCHAR(500)
+);
+
 CREATE TABLE IF NOT EXISTS receivable_payments (
     id            BIGSERIAL PRIMARY KEY,
     receivable_id BIGINT NOT NULL REFERENCES receivables (id) ON DELETE CASCADE,

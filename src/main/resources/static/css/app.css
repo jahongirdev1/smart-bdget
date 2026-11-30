@@ -378,7 +378,7 @@ button:hover { opacity: .88; }
 
 .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .table th, .table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mono { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 section.card + section.card { margin-top: 16px; }
 

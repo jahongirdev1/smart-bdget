@@ -203,6 +203,10 @@ public final class DatasetGenerator {
     private static final BigDecimal SIMPLIFIED_TAX_RATE = new BigDecimal("0.04");
     private static final BigDecimal PAYROLL_TAX_RATE = new BigDecimal("0.20");
     private static final int TAX_PAYMENT_DAY = 25;
+    private static final String LOAN_REPAYMENT_MERCHANT = "Halyk Bank: погашение кредита";
+    private static final LocalDate LOAN_ISSUED_ON = LocalDate.of(2025, 10, 15);
+    /** Annuity of 12 000 000 ₸ at 18% a year over 24 months, the loan the Almaty branch repays. */
+    private static final BigDecimal LOAN_PAYMENT_KZT = new BigDecimal("599089.22");
 
     private final Random random;
     private final List<String> ibans;
@@ -260,6 +264,8 @@ public final class DatasetGenerator {
         Map<String, List<StatementLine>> linesByIban = new LinkedHashMap<>();
         IntStream.range(0, BRANCHES.size()).forEach(index ->
                 linesByIban.put(branchIbans.get(index), createBranchLines(branchIbans.get(index), BRANCHES.get(index))));
+        linesByIban.merge(branchIbans.get(0), createLoanRepayments(branchIbans.get(0)),
+                (branchLines, repayments) -> Stream.concat(branchLines.stream(), repayments.stream()).toList());
         Map<String, BranchTotals> branchesByIban = new LinkedHashMap<>();
         IntStream.range(0, BRANCHES.size()).forEach(index -> branchesByIban.put(branchIbans.get(index),
                 totalsOf(BRANCHES.get(index).name(), linesByIban.get(branchIbans.get(index)))));
@@ -379,6 +385,13 @@ public final class DatasetGenerator {
                 .toList();
         List<StatementLine> taxes = createTaxPayments(iban, sales, salary);
         return Stream.of(sales, monthly, supplies, taxes).flatMap(List::stream).toList();
+    }
+
+    /** Monthly on the loan's issue day, from the month after issue to the end of the period. */
+    private List<StatementLine> createLoanRepayments(String iban) {
+        return Stream.iterate(LOAN_ISSUED_ON.plusMonths(1), date -> !date.isAfter(lastDay), date -> date.plusMonths(1))
+                .map(date -> expense(date, iban, LOAN_PAYMENT_KZT, "KZT", LOAN_REPAYMENT_MERCHANT))
+                .toList();
     }
 
     /** A month's taxes are paid on the 25th of the next month, so the last month's taxes fall outside the period. */

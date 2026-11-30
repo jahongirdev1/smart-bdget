@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
+<head th:replace="~{layout :: head('loan.form.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('loans')}"></header>
+<main>
+    <h1 th:text="#{loan.form.title}"></h1>
+    <section class="card form-card">
+        <p class="notice error" th:if="${invalidFields != null}" th:text="#{loan.error}"></p>
+        <form class="stack-form" method="post" th:action="@{/loans}"
+              th:with="invalid=${invalidFields == null ? {} : invalidFields}">
+            <label>
+                <span th:text="#{loan.field.lender}"></span>
+                <input type="text" name="lender" maxlength="100" required autofocus placeholder="Halyk Bank"
+                       th:value="${form.lender}" th:aria-invalid="${invalid.contains('lender')}">
+            </label>
+            <div class="form-row">
+                <label>
+                    <span th:text="#{loan.field.principal}"></span>
+                    <input type="number" name="principalKzt" min="0.01" step="0.01" required
+                           th:value="${form.principalKzt}" th:aria-invalid="${invalid.contains('principalKzt')}">
+                </label>
+                <label>
+                    <span th:text="#{loan.field.rate}"></span>
+                    <input type="number" name="annualRatePercent" min="0" max="99.99" step="0.01" required
+                           th:value="${form.annualRatePercent}" th:aria-invalid="${invalid.contains('annualRatePercent')}">
+                </label>
+            </div>
+            <div class="form-row">
+                <label>
+                    <span th:text="#{loan.field.term}"></span>
+                    <input type="number" name="termMonths" min="1" max="360" step="1" required
+                           th:value="${form.termMonths}" th:aria-invalid="${invalid.contains('termMonths')}">
+                </label>
+                <label>
+                    <span th:text="#{loan.field.issuedOn}"></span>
+                    <input type="date" name="issuedOn" required th:value="${form.issuedOn}">
+                </label>
+            </div>
+            <label>
+                <span th:text="#{loan.field.keyword}"></span>
+                <input type="text" name="statementKeyword" minlength="3" maxlength="100" required
+                       placeholder="Halyk Bank" th:value="${form.statementKeyword}"
+                       th:aria-invalid="${invalid.contains('statementKeyword')}">
+                <small class="hint" th:text="#{loan.field.keyword.hint}"></small>
+            </label>
+            <label>
+                <span th:text="#{client.field.note}"></span>
+                <textarea name="note" rows="2" maxlength="500" th:text="${form.note}"></textarea>
+            </label>
+            <div class="filter-actions">
+                <button type="submit" th:text="#{client.save}"></button>
+                <a class="button-link secondary" th:href="@{/loans}" th:text="#{client.cancel}"></a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

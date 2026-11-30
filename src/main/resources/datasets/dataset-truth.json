@@ -16,13 +16,13 @@
     "branches": {}
   },
   "business.csv": {
-    "totalRows": 1974,
-    "expectedAccepted": 1929,
+    "totalRows": 1986,
+    "expectedAccepted": 1941,
     "expectedRejected": {"EMPTY_ROW":10,"BAD_DATE":10,"BAD_AMOUNT":10,"MISSING_MERCHANT":5,"DUPLICATE_REFERENCE":10},
     "recurringMerchants": [],
     "anomalyReferences": [],
     "branches": {
-      "KZ261251594301303381": {"name": "Алматы, пр. Абая 52", "incomeKzt": "170480790.00", "expensesKzt": "118161570.00", "taxesKzt": "11465420.00"},
+      "KZ261251594301303381": {"name": "Алматы, пр. Абая 52", "incomeKzt": "170480790.00", "expensesKzt": "125350640.64", "taxesKzt": "11465420.00"},
       "KZ591257382909451389": {"name": "Астана, ул. Кабанбай батыра 11", "incomeKzt": "135668340.00", "expensesKzt": "96475310.00", "taxesKzt": "9180828.00"},
       "KZ021259544787675432": {"name": "Шымкент, ул. Тауке хана 40", "incomeKzt": "93326620.00", "expensesKzt": "66796460.00", "taxesKzt": "6338294.00"}
     }
