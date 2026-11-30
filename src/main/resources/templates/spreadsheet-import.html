@@ -1,33 +1,33 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
-<head th:replace="~{layout :: head('client.import.title')}"></head>
+<head th:replace="~{layout :: head(${page.titleKey})}"></head>
 <body>
-<header th:replace="~{layout :: header('clients')}"></header>
+<header th:replace="~{layout :: header(${page.nav})}"></header>
 <main>
-    <a class="back-link" th:href="@{/clients}" th:text="#{client.import.back}"></a>
-    <h1 th:text="#{client.import.title}"></h1>
+    <a class="back-link" th:href="@{${page.listUrl}}" th:text="#{${page.backKey}}"></a>
+    <h1 th:text="#{${page.titleKey}}"></h1>
 
     <p class="notice error" th:if="${errorKey}" th:text="#{${errorKey}}"></p>
 
     <div class="grid">
         <section class="card">
             <h2 th:text="#{client.import.upload}"></h2>
-            <form class="stack-form" th:action="@{/clients/import}" method="post" enctype="multipart/form-data">
+            <form class="stack-form" th:action="@{${page.actionUrl}}" method="post" enctype="multipart/form-data">
                 <input type="file" name="file" required
                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-                <div><button type="submit" th:text="#{client.import.button}"></button></div>
+                <div><button type="submit" th:text="#{import.sheet.button}"></button></div>
             </form>
         </section>
         <section class="card">
             <h2 th:text="#{client.import.format}"></h2>
             <ol class="import-columns">
-                <li><strong>A</strong> — <span th:text="#{client.field.name}"></span> <span class="muted" th:text="#{client.import.required}"></span></li>
-                <li><strong>B</strong> — <span th:text="#{client.field.phone}"></span></li>
-                <li><strong>C</strong> — <span th:text="#{client.field.iinBin}"></span> <span class="muted" th:text="#{client.import.iinHint}"></span></li>
-                <li><strong>D</strong> — <span th:text="#{client.field.note}"></span></li>
+                <li th:each="column : ${page.columns}">
+                    <strong th:text="${column.letter}"></strong> — <span th:text="#{${column.labelKey}}"></span>
+                    <span class="muted" th:if="${column.noteKey}" th:text="#{${column.noteKey}}"></span>
+                </li>
             </ol>
-            <p class="hint" th:text="#{client.import.rules}"></p>
-            <a class="button-link secondary" th:href="@{/clients/import/template.xlsx}" th:text="#{client.import.template}"></a>
+            <p class="hint" th:text="#{${page.rulesKey}}"></p>
+            <a class="button-link secondary" th:href="@{${page.templateUrl}}" th:text="#{client.import.template}"></a>
         </section>
     </div>
 
@@ -49,11 +49,11 @@
             <tr th:each="row : ${report.rejected}">
                 <td th:text="${row.lineNumber}"></td>
                 <td><span th:each="field, iteration : ${row.invalidFields}"
-                          th:text="#{'client.error.' + ${field}} + (${iteration.last} ? '' : '; ')"></span></td>
+                          th:text="#{${page.errorKeyPrefix} + ${field}} + (${iteration.last} ? '' : '; ')"></span></td>
             </tr>
             </tbody>
         </table>
-        <a class="button-link" th:href="@{/clients}" th:text="#{client.import.open}"></a>
+        <a class="button-link" th:href="@{${page.listUrl}}" th:text="#{${page.backKey}}"></a>
     </section>
 </main>
 </body>

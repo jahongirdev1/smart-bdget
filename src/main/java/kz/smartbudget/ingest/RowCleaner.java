@@ -2,15 +2,13 @@ package kz.smartbudget.ingest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import kz.smartbudget.model.Account;
+import kz.smartbudget.model.DayFirstDates;
 import kz.smartbudget.model.Flow;
 import kz.smartbudget.model.Iban;
 import kz.smartbudget.model.MerchantNames;
@@ -27,8 +25,6 @@ public class RowCleaner {
 
     private static final List<String> HEADER =
             List.of("reference", "date", "account", "amount", "currency", "merchant");
-    private static final List<DateTimeFormatter> DATE_FORMATS = List.of(
-            strictFormat("dd.MM.uuuu"), strictFormat("uuuu-MM-dd"), strictFormat("dd/MM/uuuu"));
     private static final Pattern AMOUNT = Pattern.compile("\\d+(\\.\\d{1,2})?");
     private static final Pattern SPACES = Pattern.compile("[\\s\\u00A0\\u202F]+");
     private static final Map<String, String> CURRENCY_CODES = Map.ofEntries(
@@ -96,15 +92,7 @@ public class RowCleaner {
     }
 
     private static LocalDate parseDate(String text) {
-        String trimmed = text.strip();
-        for (DateTimeFormatter format : DATE_FORMATS) {
-            try {
-                return LocalDate.parse(trimmed, format);
-            } catch (DateTimeParseException notThisFormat) {
-                continue;
-            }
-        }
-        throw new RowRejectedException(RejectionReason.BAD_DATE);
+        return DayFirstDates.parse(text).orElseThrow(() -> new RowRejectedException(RejectionReason.BAD_DATE));
     }
 
     private static Account parseAccount(String text) {
@@ -133,9 +121,5 @@ public class RowCleaner {
             throw new RowRejectedException(RejectionReason.BAD_CURRENCY);
         }
         return Currency.getInstance(code);
-    }
-
-    private static DateTimeFormatter strictFormat(String pattern) {
-        return DateTimeFormatter.ofPattern(pattern).withResolverStyle(ResolverStyle.STRICT);
     }
 }

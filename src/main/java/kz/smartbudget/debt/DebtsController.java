@@ -1,14 +1,18 @@
 package kz.smartbudget.debt;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import kz.smartbudget.client.ClientRepository;
 import kz.smartbudget.schedule.PaymentPlan;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +23,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
@@ -29,11 +34,16 @@ public class DebtsController {
 
     private final DebtRepository debtRepository;
     private final ClientRepository clientRepository;
+    private final DebtImporter debtImporter;
+    private final MessageSource messageSource;
     private final Clock clock;
 
-    public DebtsController(DebtRepository debtRepository, ClientRepository clientRepository, Clock clock) {
+    public DebtsController(DebtRepository debtRepository, ClientRepository clientRepository,
+                           DebtImporter debtImporter, MessageSource messageSource, Clock clock) {
         this.debtRepository = debtRepository;
         this.clientRepository = clientRepository;
+        this.debtImporter = debtImporter;
+        this.messageSource = messageSource;
         this.clock = clock;
     }
 
@@ -52,6 +62,21 @@ public class DebtsController {
         model.addAttribute("overdueKzt", sum(overdue.stream().map(row -> row.status().overdueKzt()).toList()));
         model.addAttribute("overdueClients", overdue.stream().map(row -> row.receivable().clientId()).distinct().count());
         return "debts";
+    }
+
+    @GetMapping("/debts/import")
+    public String showImport(Model model) {
+        return DebtImporter.PAGE.show(model);
+    }
+
+    @PostMapping("/debts/import")
+    public String importDebts(@RequestParam("file") MultipartFile file, Model model) {
+        return DebtImporter.PAGE.importUpload(file, debtImporter::importDebts, model);
+    }
+
+    @GetMapping("/debts/import/template.xlsx")
+    public void downloadTemplate(Locale locale, HttpServletResponse response) throws IOException {
+        DebtImporter.PAGE.writeTemplate(response, messageSource, locale);
     }
 
     @GetMapping("/debts/new")

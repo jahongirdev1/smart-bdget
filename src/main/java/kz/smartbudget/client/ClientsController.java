@@ -3,14 +3,11 @@ package kz.smartbudget.client;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.springframework.context.MessageSource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -86,30 +83,18 @@ public class ClientsController {
     }
 
     @GetMapping("/clients/import")
-    public String showImport() {
-        return "clients-import";
+    public String showImport(Model model) {
+        return ClientImporter.PAGE.show(model);
     }
 
     @PostMapping("/clients/import")
     public String importClients(@RequestParam("file") MultipartFile file, Model model) {
-        if (file.isEmpty()) {
-            model.addAttribute("errorKey", "import.error.empty");
-            return "clients-import";
-        }
-        try (InputStream xlsx = file.getInputStream()) {
-            model.addAttribute("report", clientImporter.importClients(ClientSpreadsheet.readClients(xlsx)));
-        } catch (IOException unreadable) {
-            model.addAttribute("errorKey", "client.import.error.format");
-        }
-        return "clients-import";
+        return ClientImporter.PAGE.importUpload(file, clientImporter::importClients, model);
     }
 
     @GetMapping("/clients/import/template.xlsx")
     public void downloadTemplate(Locale locale, HttpServletResponse response) throws IOException {
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"clients-template.xlsx\"");
-        ClientSpreadsheet.writeTemplate(response.getOutputStream(), Stream.of("name", "phone", "iinBin", "note")
-                .map(field -> messageSource.getMessage("client.field." + field, null, locale)).toList());
+        ClientImporter.PAGE.writeTemplate(response, messageSource, locale);
     }
 
     @PostMapping("/clients/{id}/delete")

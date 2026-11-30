@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.sql.DataSource;
+import kz.smartbudget.spreadsheet.Xlsx;
 import kz.smartbudget.web.UnlockedSession;
 import org.dhatim.fastexcel.Workbook;
 import org.dhatim.fastexcel.Worksheet;
@@ -98,7 +99,7 @@ class ClientImportTest {
         byte[] template = mockMvc.perform(get("/clients/import/template.xlsx").param("lang", "ru"))
                 .andReturn().getResponse().getContentAsByteArray();
 
-        assertEquals(List.of(), ClientSpreadsheet.readClients(new ByteArrayInputStream(template)));
+        assertEquals(List.of(), Xlsx.readDataRows(new ByteArrayInputStream(template)));
         try (var workbook = new org.dhatim.fastexcel.reader.ReadableWorkbook(new ByteArrayInputStream(template))) {
             assertEquals("Имя / название", workbook.getFirstSheet().read().get(0).getCellText(0));
         }

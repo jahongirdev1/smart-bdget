@@ -55,16 +55,30 @@ public class LoanRepository {
         }
     }
 
+    /** All or none, in one database transaction. */
+    public void insertLoans(List<LoanForm> forms) {
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement insert = connection.prepareStatement(INSERT)) {
+                for (LoanForm form : forms) {
+                    bindForm(insert, form);
+                    insert.addBatch();
+                }
+                insert.executeBatch();
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new PersistenceException("Cannot import loans", e);
+        }
+    }
+
     public long insertLoan(LoanForm form) {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement insert = connection.prepareStatement(INSERT, new String[] {"id"})) {
-            insert.setString(1, form.lender().strip());
-            insert.setBigDecimal(2, form.principalKzt());
-            insert.setBigDecimal(3, form.annualRatePercent());
-            insert.setInt(4, form.termMonths());
-            insert.setDate(5, Date.valueOf(form.issuedOn()));
-            insert.setString(6, form.statementKeyword().strip());
-            insert.setString(7, form.noteOrNull());
+            bindForm(insert, form);
             insert.executeUpdate();
             try (ResultSet keys = insert.getGeneratedKeys()) {
                 keys.next();
@@ -83,6 +97,16 @@ public class LoanRepository {
         } catch (SQLException e) {
             throw new PersistenceException("Cannot delete loan " + id, e);
         }
+    }
+
+    private static void bindForm(PreparedStatement insert, LoanForm form) throws SQLException {
+        insert.setString(1, form.lender().strip());
+        insert.setBigDecimal(2, form.principalKzt());
+        insert.setBigDecimal(3, form.annualRatePercent());
+        insert.setInt(4, form.termMonths());
+        insert.setDate(5, Date.valueOf(form.issuedOn()));
+        insert.setString(6, form.statementKeyword().strip());
+        insert.setString(7, form.noteOrNull());
     }
 
     private static Loan readLoan(ResultSet row) throws SQLException {

@@ -6,7 +6,10 @@
 <main>
     <div class="page-head">
         <h1 th:text="#{page.loans.title}"></h1>
-        <a class="button-link" th:href="@{/loans/new}" th:text="#{loan.add}"></a>
+        <div class="filter-actions">
+            <a class="button-link secondary" th:href="@{/loans/import}" th:text="#{client.import.link}"></a>
+            <a class="button-link" th:href="@{/loans/new}" th:text="#{loan.add}"></a>
+        </div>
     </div>
 
     <div class="kpis">

@@ -72,15 +72,30 @@ public class DebtRepository {
         }
     }
 
+    /** All or none, in one database transaction. */
+    public void insertReceivables(List<DebtForm> forms) {
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement insert = connection.prepareStatement(INSERT_RECEIVABLE)) {
+                for (DebtForm form : forms) {
+                    bindForm(insert, form);
+                    insert.addBatch();
+                }
+                insert.executeBatch();
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new PersistenceException("Cannot import debts", e);
+        }
+    }
+
     public long insertReceivable(DebtForm form) {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement insert = connection.prepareStatement(INSERT_RECEIVABLE, new String[] {"id"})) {
-            insert.setLong(1, form.clientId());
-            insert.setBigDecimal(2, form.totalKzt());
-            insert.setDate(3, Date.valueOf(form.issuedOn()));
-            insert.setDate(4, Date.valueOf(form.firstDueOn()));
-            insert.setInt(5, form.installments());
-            insert.setString(6, form.noteOrNull());
+            bindForm(insert, form);
             insert.executeUpdate();
             try (ResultSet keys = insert.getGeneratedKeys()) {
                 keys.next();
@@ -128,6 +143,15 @@ public class DebtRepository {
         } catch (SQLException e) {
             throw new PersistenceException("Cannot add a payment to debt " + receivableId, e);
         }
+    }
+
+    private static void bindForm(PreparedStatement insert, DebtForm form) throws SQLException {
+        insert.setLong(1, form.clientId());
+        insert.setBigDecimal(2, form.totalKzt());
+        insert.setDate(3, Date.valueOf(form.issuedOn()));
+        insert.setDate(4, Date.valueOf(form.firstDueOn()));
+        insert.setInt(5, form.installments());
+        insert.setString(6, form.noteOrNull());
     }
 
     private static Receivable readReceivable(ResultSet row) throws SQLException {

@@ -1,58 +1,53 @@
 package kz.smartbudget.client;
 
-import jakarta.validation.Validator;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.stream.Collectors;
+import kz.smartbudget.spreadsheet.ImportPage;
+import kz.smartbudget.spreadsheet.ImportReport;
+import kz.smartbudget.spreadsheet.RowSorter;
+import kz.smartbudget.spreadsheet.Xlsx;
 import org.springframework.stereotype.Service;
 
-/** Adds spreadsheet rows as clients with the rules of the manual form; invalid rows and repeats are left out. */
 @Service
 public class ClientImporter {
 
-    /** {@code invalidFields} uses the {@link ClientForm} component names. */
-    public record RejectedRow(int lineNumber, Set<String> invalidFields) {
-    }
-
-    public record ImportReport(int added, List<Integer> duplicateLines, List<RejectedRow> rejected) {
-    }
+    public static final ImportPage PAGE = new ImportPage("client.import.title", "clients", "/clients",
+            "client.import.back", "/clients/import", "/clients/import/template.xlsx",
+            List.of(new ImportPage.Column("A", "client.field.name", "client.import.required"),
+                    new ImportPage.Column("B", "client.field.phone", null),
+                    new ImportPage.Column("C", "client.field.iinBin", "client.import.iinHint"),
+                    new ImportPage.Column("D", "client.field.note", null)),
+            "client.import.rules", "client.error.");
 
     private final ClientRepository clientRepository;
-    private final Validator validator;
+    private final RowSorter rowSorter;
     private final Clock clock;
 
-    public ClientImporter(ClientRepository clientRepository, Validator validator, Clock clock) {
+    public ClientImporter(ClientRepository clientRepository, RowSorter rowSorter, Clock clock) {
         this.clientRepository = clientRepository;
-        this.validator = validator;
+        this.rowSorter = rowSorter;
         this.clock = clock;
     }
 
-    /** A repeat is an IIN/BIN already known, or, without one, a known name and phone; within the file too. */
-    public ImportReport importClients(List<ClientSpreadsheet.SheetRow> rows) {
-        Set<String> knownKeys = clientRepository.findClients("").stream()
-                .map(client -> identityOf(client.name(), client.phone(), client.iinBin()))
-                .collect(Collectors.toCollection(HashSet::new));
-        List<ClientForm> accepted = new ArrayList<>();
-        List<Integer> duplicates = new ArrayList<>();
-        List<RejectedRow> rejected = new ArrayList<>();
-        for (ClientSpreadsheet.SheetRow row : rows) {
-            Set<String> invalid = validator.validate(row.form()).stream()
-                    .map(violation -> violation.getPropertyPath().toString()).collect(Collectors.toSet());
-            if (!invalid.isEmpty()) {
-                rejected.add(new RejectedRow(row.lineNumber(), invalid));
-            } else if (!knownKeys.add(identityOf(row.form().name(), row.form().phone(), row.form().iinBin()))) {
-                duplicates.add(row.lineNumber());
-            } else {
-                accepted.add(row.form());
-            }
-        }
-        clientRepository.insertClients(accepted, LocalDate.now(clock));
-        return new ImportReport(accepted.size(), duplicates, rejected);
+    /** A repeat is an IIN/BIN already known, or, without one, a known name and phone. */
+    public ImportReport importClients(InputStream xlsx) throws IOException {
+        List<RowSorter.Candidate<ClientForm>> candidates = Xlsx.readDataRows(xlsx).stream()
+                .map(row -> new RowSorter.Candidate<>(row.lineNumber(), new ClientForm(
+                        Xlsx.text(row.cells(), 0), Xlsx.text(row.cells(), 1), Xlsx.iinBin(row.cells(), 2),
+                        Xlsx.text(row.cells(), 3))))
+                .toList();
+        RowSorter.Sorted<ClientForm> sorted = rowSorter.sortRows(candidates,
+                clientRepository.findClients("").stream()
+                        .map(client -> identityOf(client.name(), client.phone(), client.iinBin()))
+                        .collect(Collectors.toSet()),
+                form -> identityOf(form.name(), form.phone(), form.iinBin()));
+        clientRepository.insertClients(sorted.accepted(), LocalDate.now(clock));
+        return sorted.report();
     }
 
     private static String identityOf(String name, String phone, String iinBin) {

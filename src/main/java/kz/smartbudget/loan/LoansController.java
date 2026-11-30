@@ -1,16 +1,20 @@
 package kz.smartbudget.loan;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import kz.smartbudget.model.Transaction;
 import kz.smartbudget.repo.TransactionRepository;
 import kz.smartbudget.schedule.PaymentPlan;
 import kz.smartbudget.web.BranchDirectory;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +24,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
@@ -32,15 +38,20 @@ public class LoansController {
     }
 
     private final LoanRepository loanRepository;
+    private final LoanImporter loanImporter;
     private final TransactionRepository transactionRepository;
     private final BranchDirectory branchDirectory;
+    private final MessageSource messageSource;
     private final Clock clock;
 
-    public LoansController(LoanRepository loanRepository, TransactionRepository transactionRepository,
-                           BranchDirectory branchDirectory, Clock clock) {
+    public LoansController(LoanRepository loanRepository, LoanImporter loanImporter,
+                           TransactionRepository transactionRepository, BranchDirectory branchDirectory,
+                           MessageSource messageSource, Clock clock) {
         this.loanRepository = loanRepository;
+        this.loanImporter = loanImporter;
         this.transactionRepository = transactionRepository;
         this.branchDirectory = branchDirectory;
+        this.messageSource = messageSource;
         this.clock = clock;
     }
 
@@ -60,6 +71,21 @@ public class LoansController {
                 .filter(row -> row.status().standing() != PaymentPlan.Standing.PAID)
                 .map(row -> row.loan().monthlyPaymentKzt()).reduce(BigDecimal.ZERO, BigDecimal::add));
         return "loans";
+    }
+
+    @GetMapping("/loans/import")
+    public String showImport(Model model) {
+        return LoanImporter.PAGE.show(model);
+    }
+
+    @PostMapping("/loans/import")
+    public String importLoans(@RequestParam("file") MultipartFile file, Model model) {
+        return LoanImporter.PAGE.importUpload(file, loanImporter::importLoans, model);
+    }
+
+    @GetMapping("/loans/import/template.xlsx")
+    public void downloadTemplate(Locale locale, HttpServletResponse response) throws IOException {
+        LoanImporter.PAGE.writeTemplate(response, messageSource, locale);
     }
 
     @GetMapping("/loans/new")
