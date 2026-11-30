@@ -31,6 +31,14 @@ ALTER TABLE transactions ADD COLUMN IF NOT EXISTS flow VARCHAR(10) NOT NULL DEFA
 CREATE INDEX IF NOT EXISTS idx_transactions_booked_on ON transactions (booked_on);
 CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions (category);
 
+CREATE TABLE IF NOT EXISTS app_pin (
+    id              SMALLINT PRIMARY KEY CHECK (id = 1),
+    pin_hash        VARCHAR(64) NOT NULL,
+    salt            VARCHAR(32) NOT NULL,
+    failed_attempts INT NOT NULL,
+    locked_until    TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS rejected_rows (
     id          BIGSERIAL PRIMARY KEY,
     batch_id    BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,

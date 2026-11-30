@@ -24,6 +24,10 @@
     <div class="lang">
         <a th:href="@{''(lang=kk)}" th:text="#{lang.kk}"></a>
         <a th:href="@{''(lang=ru)}" th:text="#{lang.ru}"></a>
+        <a th:href="@{/pin/change}" th:text="#{pin.change.link}"></a>
+        <form method="post" th:action="@{/pin/lock}" class="lock-form">
+            <button type="submit" class="secondary" th:text="#{pin.lock}"></button>
+        </form>
     </div>
 </header>
 </body>

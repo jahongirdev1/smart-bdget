@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('pin.change.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('pin')}"></header>
+<main>
+    <h1 th:text="#{pin.change.title}"></h1>
+    <section class="card pin-change">
+        <p class="notice ok" th:if="${changed}" th:text="#{pin.change.done}"></p>
+        <p class="notice error" th:if="${errorKey != null}" th:text="#{${errorKey}}"></p>
+        <p class="notice error" th:if="${remainingAttempts != null}" th:text="#{pin.wrong(${remainingAttempts})}"></p>
+        <form method="post" th:action="@{/pin/change}" class="pin-form">
+            <label><span th:text="#{pin.field.current}"></span>
+                <input class="pin-input" type="password" name="current" inputmode="numeric" pattern="\d{4}"
+                       maxlength="4" autocomplete="current-password" required></label>
+            <label><span th:text="#{pin.field.new}"></span>
+                <input class="pin-input" type="password" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4"
+                       autocomplete="new-password" required></label>
+            <label><span th:text="#{pin.field.confirm}"></span>
+                <input class="pin-input" type="password" name="confirmation" inputmode="numeric" pattern="\d{4}"
+                       maxlength="4" autocomplete="new-password" required></label>
+            <button type="submit" th:text="#{pin.save}"></button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

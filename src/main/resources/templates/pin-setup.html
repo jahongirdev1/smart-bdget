@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('pin.setup.title')}"></head>
+<body class="pin-screen">
+<main class="pin-card card">
+    <p class="brand-name" th:text="#{app.name}"></p>
+    <h1 th:text="#{pin.setup.title}"></h1>
+    <p class="hint" th:text="#{pin.setup.hint}"></p>
+    <p class="notice error" th:if="${errorKey != null}" th:text="#{${errorKey}}"></p>
+    <form method="post" th:action="@{/pin/setup}" class="pin-form">
+        <label><span th:text="#{pin.field.new}"></span>
+            <input class="pin-input" type="password" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4"
+                   autocomplete="new-password" required autofocus></label>
+        <label><span th:text="#{pin.field.confirm}"></span>
+            <input class="pin-input" type="password" name="confirmation" inputmode="numeric" pattern="\d{4}"
+                   maxlength="4" autocomplete="new-password" required></label>
+        <button type="submit" th:text="#{pin.save}"></button>
+    </form>
+    <div class="lang">
+        <a th:href="@{/pin/setup(lang=kk)}" th:text="#{lang.kk}"></a>
+        <a th:href="@{/pin/setup(lang=ru)}" th:text="#{lang.ru}"></a>
+    </div>
+</main>
+</body>
+</html>
