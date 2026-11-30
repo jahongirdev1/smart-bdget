@@ -4,13 +4,27 @@
     "expectedAccepted": 5305,
     "expectedRejected": {"EMPTY_ROW":150,"BAD_DATE":120,"BAD_AMOUNT":120,"BAD_CURRENCY":60,"MISSING_MERCHANT":60,"WRONG_COLUMNS":80,"REPEATED_HEADER":5,"DUPLICATE_REFERENCE":100},
     "recurringMerchants": ["Beeline", "Kazakhtelecom", "Yandex Plus", "Fitness Zone", "Netflix", "Apple iCloud", "Aqua Delivery"],
-    "anomalyReferences": ["CSV-000001", "CSV-000002", "CSV-000003", "CSV-000004", "CSV-000005", "CSV-000006", "CSV-000007", "CSV-000008", "CSV-000009", "CSV-000010", "CSV-000011", "CSV-000012", "CSV-005298", "CSV-005299", "CSV-005300", "CSV-005301", "CSV-005302", "CSV-005303", "CSV-005304", "CSV-005305"]
+    "anomalyReferences": ["CSV-000001", "CSV-000002", "CSV-000003", "CSV-000004", "CSV-000005", "CSV-000006", "CSV-000007", "CSV-000008", "CSV-000009", "CSV-000010", "CSV-000011", "CSV-000012", "CSV-005298", "CSV-005299", "CSV-005300", "CSV-005301", "CSV-005302", "CSV-005303", "CSV-005304", "CSV-005305"],
+    "branches": {}
   },
   "messy.json": {
     "totalRows": 1500,
     "expectedAccepted": 1355,
     "expectedRejected": {"EMPTY_ROW":30,"BAD_DATE":30,"BAD_AMOUNT":30,"BAD_CURRENCY":15,"MISSING_MERCHANT":15,"DUPLICATE_REFERENCE":25},
     "recurringMerchants": ["Beeline", "Kazakhtelecom", "Yandex Plus", "Fitness Zone", "Netflix", "Apple iCloud", "Aqua Delivery"],
-    "anomalyReferences": ["JSN-000001", "JSN-000002", "JSN-000003", "JSN-000004", "JSN-000005", "JSN-000006", "JSN-000007", "JSN-000008", "JSN-000009", "JSN-000010", "JSN-000011", "JSN-000012", "JSN-001348", "JSN-001349", "JSN-001350", "JSN-001351", "JSN-001352", "JSN-001353", "JSN-001354", "JSN-001355"]
+    "anomalyReferences": ["JSN-000001", "JSN-000002", "JSN-000003", "JSN-000004", "JSN-000005", "JSN-000006", "JSN-000007", "JSN-000008", "JSN-000009", "JSN-000010", "JSN-000011", "JSN-000012", "JSN-001348", "JSN-001349", "JSN-001350", "JSN-001351", "JSN-001352", "JSN-001353", "JSN-001354", "JSN-001355"],
+    "branches": {}
+  },
+  "business.csv": {
+    "totalRows": 1974,
+    "expectedAccepted": 1929,
+    "expectedRejected": {"EMPTY_ROW":10,"BAD_DATE":10,"BAD_AMOUNT":10,"MISSING_MERCHANT":5,"DUPLICATE_REFERENCE":10},
+    "recurringMerchants": [],
+    "anomalyReferences": [],
+    "branches": {
+      "KZ261251594301303381": {"name": "Алматы, пр. Абая 52", "incomeKzt": "170480790.00", "expensesKzt": "118161570.00", "taxesKzt": "11465420.00"},
+      "KZ591257382909451389": {"name": "Астана, ул. Кабанбай батыра 11", "incomeKzt": "135668340.00", "expensesKzt": "96475310.00", "taxesKzt": "9180828.00"},
+      "KZ021259544787675432": {"name": "Шымкент, ул. Тауке хана 40", "incomeKzt": "93326620.00", "expensesKzt": "66796460.00", "taxesKzt": "6338294.00"}
+    }
   }
 }

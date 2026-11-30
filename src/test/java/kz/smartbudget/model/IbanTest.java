@@ -20,6 +20,11 @@ class IbanTest {
     }
 
     @Test
+    void fingerprintIsTheSha256PrefixOfTheNormalisedNumber() {
+        assertEquals("0efbdcc590c7", new Iban("KZ86 125K ZT50 0410 0100").fingerprint());
+    }
+
+    @Test
     void rejectsWrongCheckDigits() {
         assertThrows(IllegalArgumentException.class, () -> new Iban("KZ87125KZT5004100100"));
     }

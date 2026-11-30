@@ -1,6 +1,8 @@
 package kz.smartbudget.filter;
 
+import static kz.smartbudget.analytics.TestTransactions.OTHER_ACCOUNT;
 import static kz.smartbudget.analytics.TestTransactions.kzt;
+import static kz.smartbudget.analytics.TestTransactions.onAccount;
 import static kz.smartbudget.analytics.TestTransactions.usd;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -81,7 +83,18 @@ class FilterTest {
     private static TransactionQuery query(Category category, String min, String max, LocalDate from, LocalDate to,
                                           String merchant, String currency, String preset) {
         return new TransactionQuery(category, min == null ? null : new BigDecimal(min),
-                max == null ? null : new BigDecimal(max), from, to, merchant, currency, preset);
+                max == null ? null : new BigDecimal(max), from, to, merchant, currency, preset, null);
+    }
+
+    @Test
+    void branchFilterKeepsOnlyTheAccountWithThatFingerprint() {
+        List<Transaction> mixed = List.of(sample.get(0),
+                onAccount(OTHER_ACCOUNT, "other", "2026-01-10", "Magnum", Category.GROCERIES, "5000"));
+        String fingerprint = OTHER_ACCOUNT.iban().fingerprint();
+
+        TransactionQuery byBranch = new TransactionQuery(null, null, null, null, null, null, null, null, fingerprint);
+
+        assertEquals(List.of("other"), referencesOf(byBranch.toFilter(catalog).apply(mixed)));
     }
 
     @Test

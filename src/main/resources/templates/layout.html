@@ -19,6 +19,7 @@
         <a th:href="@{/transactions}" th:classappend="${active == 'transactions'} ? 'active'" th:text="#{nav.transactions}"></a>
         <a th:href="@{/recurring}" th:classappend="${active == 'recurring'} ? 'active'" th:text="#{nav.recurring}"></a>
         <a th:href="@{/anomalies}" th:classappend="${active == 'anomalies'} ? 'active'" th:text="#{nav.anomalies}"></a>
+        <a th:href="@{/branches}" th:classappend="${active == 'branches'} ? 'active'" th:text="#{nav.branches}"></a>
     </nav>
     <div class="lang">
         <a th:href="@{''(lang=kk)}" th:text="#{lang.kk}"></a>

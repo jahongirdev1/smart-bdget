@@ -9,6 +9,8 @@
     --grid: #e1e0d9;
     --axis-ink: #898781;
     --surface-ink: #ffffff;
+    --gain: #1b7a3a;
+    --loss: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +24,8 @@
         --series-1: #3987e5;
         --grid: #2c2c2a;
         --axis-ink: #898781;
+        --gain: #5cc47e;
+        --loss: #f2827a;
     }
 }
 
@@ -217,6 +221,9 @@ main .kpis > section.card { margin: 0; }
 .button-link.secondary { background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .summary-line { margin: 0 0 12px; }
 .table-scroll { overflow-x: auto; }
+.gain { color: var(--gain); }
+.loss { color: var(--loss); }
+.table tr.selected td { background: var(--bg); font-weight: 600; }
 .pager { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 16px; }
 .pager a { color: var(--accent); text-decoration: none; }
 .badge { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: .8rem; }

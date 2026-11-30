@@ -59,6 +59,14 @@ class DatasetGeneratorTest {
     }
 
     @Test
+    void businessStatementHasThreeBranchesAndItsPlannedDefects() {
+        GeneratedDataset business = new DatasetGenerator(SEED).generateBusiness();
+
+        assertEquals(3, business.branchesByIban().size());
+        assertEquals(45, business.totalRows() - business.expectedAccepted());
+    }
+
+    @Test
     void acceptedPlusRejectedEqualsTotalRows() {
         GeneratedDataset csv = new DatasetGenerator(SEED).generate(Format.CSV, 6000);
 

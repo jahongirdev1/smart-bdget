@@ -16,10 +16,14 @@ public record TransactionQuery(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
         String merchant,
         String currency,
-        String preset) {
+        String preset,
+        String branch) {
 
+    /** {@code branch} is an {@link kz.smartbudget.model.Iban#fingerprint()}. */
     public TransactionFilter toFilter(FilterCatalog catalog) {
         TransactionFilter filter = TransactionFilter.all();
+        filter = isBlank(branch) ? filter : filter.and(transaction ->
+                transaction.account().iban().fingerprint().equals(branch.strip()));
         filter = category == null ? filter : filter.and(transaction -> transaction.category() == category);
         filter = minKzt == null ? filter : filter.and(transaction -> transaction.amountKzt().compareTo(minKzt) >= 0);
         filter = maxKzt == null ? filter : filter.and(transaction -> transaction.amountKzt().compareTo(maxKzt) <= 0);

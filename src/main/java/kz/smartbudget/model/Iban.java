@@ -1,6 +1,10 @@
 package kz.smartbudget.model;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -26,6 +30,16 @@ public record Iban(String value) {
 
     public String masked() {
         return value.substring(0, 4) + "****" + value.substring(value.length() - 4);
+    }
+
+    /** Stable 12-hex-digit id for URLs and form values, where the full number must not appear. */
+    public String fingerprint() {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.US_ASCII));
+            return HexFormat.of().formatHex(digest, 0, 6);
+        } catch (NoSuchAlgorithmException missing) {
+            throw new IllegalStateException("Every Java platform must provide SHA-256", missing);
+        }
     }
 
     @Override

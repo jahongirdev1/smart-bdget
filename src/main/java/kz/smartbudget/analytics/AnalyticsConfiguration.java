@@ -19,6 +19,11 @@ public class AnalyticsConfiguration {
     }
 
     @Bean
+    ProfitCalculator profitCalculator() {
+        return new ProfitCalculator();
+    }
+
+    @Bean
     RecurringDetector recurringDetector() {
         return new RecurringDetector();
     }

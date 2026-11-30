@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<head th:replace="~{layout :: head('page.branches.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('branches')}"></header>
+<main>
+    <h1 th:text="#{page.branches.title}"></h1>
+
+    <section class="card" th:unless="${hasData}">
+        <p class="empty" th:text="#{page.empty}"></p>
+    </section>
+
+    <th:block th:if="${hasData}">
+        <section class="card">
+            <form class="filters" method="get" th:action="@{/branches}">
+                <label>
+                    <span th:text="#{br.filter.branch}"></span>
+                    <select name="branch">
+                        <option value="" th:text="#{br.all}"></option>
+                        <option th:each="option : ${branchOptions}" th:value="${option.fingerprint}"
+                                th:selected="${query.branch == option.fingerprint}" th:text="${option.name}"></option>
+                    </select>
+                </label>
+                <label>
+                    <span th:text="#{tx.filter.from}"></span>
+                    <input type="date" name="from" th:value="${query.from}">
+                </label>
+                <label>
+                    <span th:text="#{tx.filter.to}"></span>
+                    <input type="date" name="to" th:value="${query.to}">
+                </label>
+                <div class="filter-actions">
+                    <button type="submit" th:text="#{tx.filter.apply}"></button>
+                    <a class="button-link secondary" th:href="@{/branches}" th:text="#{tx.filter.reset}"></a>
+                </div>
+            </form>
+        </section>
+
+        <div class="kpis">
+            <section class="card">
+                <p class="kpi-label" th:text="#{br.income}"></p>
+                <p class="kpi-value"><span th:text="${#numbers.formatInteger(total.incomeKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            </section>
+            <section class="card">
+                <p class="kpi-label" th:text="#{br.expenses}"></p>
+                <p class="kpi-value"><span th:text="${#numbers.formatInteger(total.expensesKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            </section>
+            <section class="card">
+                <p class="kpi-label" th:text="#{br.taxes}"></p>
+                <p class="kpi-value"><span th:text="${#numbers.formatInteger(total.taxesKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            </section>
+            <section class="card">
+                <p class="kpi-label" th:text="#{br.profit}"></p>
+                <p class="kpi-value" th:classappend="${total.loss} ? 'loss' : 'gain'">
+                    <span th:text="${#numbers.formatInteger(total.profitKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+            </section>
+        </div>
+        <p class="hint" th:text="#{br.taxes.hint}"></p>
+
+        <section class="card">
+            <h2 th:text="#{br.compare.title}"></h2>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{br.filter.branch}"></th>
+                        <th class="num" th:text="#{br.income}"></th>
+                        <th class="num" th:text="#{br.expenses}"></th>
+                        <th class="num" th:text="#{br.taxes}"></th>
+                        <th class="num" th:text="#{br.profit}"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${rows}" th:classappend="${query.branch == row.branch.fingerprint} ? 'selected'">
+                        <td><a th:href="@{/branches(branch=${row.branch.fingerprint}, from=${query.from}, to=${query.to})}"
+                               th:text="${row.branch.name}"></a></td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.result.incomeKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.result.expensesKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:text="${#numbers.formatInteger(row.result.taxesKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:classappend="${row.result.loss} ? 'loss' : 'gain'"
+                            th:text="${#numbers.formatInteger(row.result.profitKzt, 1, 'WHITESPACE')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card" th:unless="${months.isEmpty()}">
+            <h2 th:text="#{br.months.title}"></h2>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{br.col.month}"></th>
+                        <th class="num" th:text="#{br.income}"></th>
+                        <th class="num" th:text="#{br.expenses}"></th>
+                        <th class="num" th:text="#{br.taxes}"></th>
+                        <th class="num" th:text="#{br.profit}"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="month : ${months}">
+                        <td th:text="${month.key}"></td>
+                        <td class="num" th:text="${#numbers.formatInteger(month.value.incomeKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:text="${#numbers.formatInteger(month.value.expensesKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:text="${#numbers.formatInteger(month.value.taxesKzt, 1, 'WHITESPACE')}"></td>
+                        <td class="num" th:classappend="${month.value.loss} ? 'loss' : 'gain'"
+                            th:text="${#numbers.formatInteger(month.value.profitKzt, 1, 'WHITESPACE')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </th:block>
+</main>
+</body>
+</html>

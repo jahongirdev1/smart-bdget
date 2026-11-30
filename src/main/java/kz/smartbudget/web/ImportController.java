@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Controller
 public class ImportController {
 
-    private static final List<String> SAMPLE_FILES = List.of("messy.csv", "messy.json");
+    private static final List<String> SAMPLE_FILES = List.of("messy.csv", "messy.json", "business.csv");
 
     private final ImportService importService;
 

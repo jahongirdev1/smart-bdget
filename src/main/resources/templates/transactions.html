@@ -52,6 +52,14 @@
                             th:selected="${query.currency == code}" th:text="${code}"></option>
                 </select>
             </label>
+            <label>
+                <span th:text="#{br.filter.branch}"></span>
+                <select name="branch">
+                    <option value="" th:text="#{br.all}"></option>
+                    <option th:each="option : ${branchOptions}" th:value="${option.fingerprint}"
+                            th:selected="${query.branch == option.fingerprint}" th:text="${option.name}"></option>
+                </select>
+            </label>
             <div class="filter-actions">
                 <button type="submit" th:text="#{tx.filter.apply}"></button>
                 <a class="button-link secondary" th:href="@{/transactions}" th:text="#{tx.filter.reset}"></a>
@@ -69,7 +77,12 @@
             <strong th:text="${#numbers.formatInteger(matchCount, 1, 'WHITESPACE')}"></strong>
             <span class="muted">·</span>
             <span th:text="#{tx.result.total}"></span>
-            <strong><span th:text="${#numbers.formatInteger(matchTotalKzt, 1, 'WHITESPACE')}"></span> ₸</strong>
+            <strong><span th:text="${#numbers.formatInteger(matchExpensesKzt, 1, 'WHITESPACE')}"></span> ₸</strong>
+            <th:block th:if="${matchIncomeKzt.signum() > 0}">
+                <span class="muted">·</span>
+                <span th:text="#{tx.result.income}"></span>
+                <strong class="gain">+<span th:text="${#numbers.formatInteger(matchIncomeKzt, 1, 'WHITESPACE')}"></span> ₸</strong>
+            </th:block>
         </p>
         <div class="table-scroll">
             <table class="table">
@@ -90,8 +103,9 @@
                     <td th:text="#{'category.' + ${row.category.name()}}"></td>
                     <td class="num"><span th:text="${#numbers.formatDecimal(row.original.amount, 1, 'WHITESPACE', 2, 'COMMA')}"></span>
                         <span class="muted" th:text="${row.original.currency.currencyCode}"></span></td>
-                    <td class="num"><span th:text="${#numbers.formatDecimal(row.amountKzt, 1, 'WHITESPACE', 2, 'COMMA')}"></span> ₸</td>
-                    <td class="mono" th:text="${row.account.iban.masked()}"></td>
+                    <td class="num" th:classappend="${row.expense} ? '' : 'gain'"><span th:unless="${row.expense}">+</span><span
+                            th:text="${#numbers.formatDecimal(row.amountKzt, 1, 'WHITESPACE', 2, 'COMMA')}"></span> ₸</td>
+                    <td th:text="${branchNames[row.account.iban.fingerprint()]}"></td>
                 </tr>
                 </tbody>
             </table>
@@ -99,11 +113,11 @@
 
         <nav class="pager" th:if="${pageCount > 1}">
             <a th:if="${currentPage > 1}"
-               th:href="@{/transactions(page=${currentPage - 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency})}"
+               th:href="@{/transactions(page=${currentPage - 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency}, branch=${query.branch})}"
                th:text="#{tx.page.prev}"></a>
             <span class="muted" th:text="${currentPage} + ' / ' + ${pageCount}"></span>
             <a th:if="${currentPage < pageCount}"
-               th:href="@{/transactions(page=${currentPage + 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency})}"
+               th:href="@{/transactions(page=${currentPage + 1}, category=${query.category}, preset=${query.preset}, minKzt=${query.minKzt}, maxKzt=${query.maxKzt}, from=${query.from}, to=${query.to}, merchant=${query.merchant}, currency=${query.currency}, branch=${query.branch})}"
                th:text="#{tx.page.next}"></a>
         </nav>
     </section>
