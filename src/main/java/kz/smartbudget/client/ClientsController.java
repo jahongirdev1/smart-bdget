@@ -1,0 +1,83 @@
+package kz.smartbudget.client;
+
+import jakarta.validation.Valid;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+
+@Controller
+public class ClientsController {
+
+    private final ClientRepository clientRepository;
+    private final Clock clock;
+
+    public ClientsController(ClientRepository clientRepository, Clock clock) {
+        this.clientRepository = clientRepository;
+        this.clock = clock;
+    }
+
+    @GetMapping("/clients")
+    public String showClients(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
+        model.addAttribute("clients", clientRepository.findClients(query));
+        model.addAttribute("query", query);
+        return "clients";
+    }
+
+    @GetMapping("/clients/new")
+    public String showNewClient(Model model) {
+        model.addAttribute("form", ClientForm.empty());
+        return "client-form";
+    }
+
+    @PostMapping("/clients")
+    public String addClient(@Valid @ModelAttribute("form") ClientForm form, BindingResult errors, Model model) {
+        if (errors.hasErrors()) {
+            return showFormErrors(errors, model);
+        }
+        clientRepository.insertClient(form, LocalDate.now(clock));
+        return "redirect:/clients";
+    }
+
+    @GetMapping("/clients/{id}/edit")
+    public String showEditClient(@PathVariable long id, Model model) {
+        Client client = clientRepository.findClient(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("form", ClientForm.of(client));
+        model.addAttribute("clientId", id);
+        return "client-form";
+    }
+
+    @PostMapping("/clients/{id}")
+    public String updateClient(@PathVariable long id, @Valid @ModelAttribute("form") ClientForm form,
+                               BindingResult errors, Model model) {
+        if (errors.hasErrors()) {
+            model.addAttribute("clientId", id);
+            return showFormErrors(errors, model);
+        }
+        clientRepository.updateClient(id, form);
+        return "redirect:/clients";
+    }
+
+    @PostMapping("/clients/{id}/delete")
+    public String deleteClient(@PathVariable long id) {
+        clientRepository.deleteClient(id);
+        return "redirect:/clients";
+    }
+
+    private static String showFormErrors(BindingResult errors, Model model) {
+        model.addAttribute("invalidFields", errors.getFieldErrors().stream()
+                .map(FieldError::getField).collect(Collectors.toSet()));
+        return "client-form";
+    }
+}

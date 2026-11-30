@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
+<head th:replace="~{layout :: head(${clientId == null} ? 'client.form.new' : 'client.form.edit')}"></head>
+<body>
+<header th:replace="~{layout :: header('clients')}"></header>
+<main>
+    <h1 th:text="${clientId == null} ? #{client.form.new} : #{client.form.edit}"></h1>
+    <section class="card form-card">
+        <form class="stack-form" method="post"
+              th:action="${clientId == null} ? @{/clients} : @{/clients/{id}(id=${clientId})}">
+            <label>
+                <span th:text="#{client.field.name}"></span>
+                <input type="text" name="name" th:value="${form.name}" maxlength="200" required autofocus
+                       th:aria-invalid="${invalidFields != null and invalidFields.contains('name')}">
+                <small class="field-error" th:if="${invalidFields != null and invalidFields.contains('name')}"
+                       th:text="#{client.error.name}"></small>
+            </label>
+            <label>
+                <span th:text="#{client.field.phone}"></span>
+                <input type="tel" name="phone" th:value="${form.phone}" placeholder="+7 701 123 45 67" maxlength="20"
+                       autocomplete="tel" th:aria-invalid="${invalidFields != null and invalidFields.contains('phone')}">
+                <small class="field-error" th:if="${invalidFields != null and invalidFields.contains('phone')}"
+                       th:text="#{client.error.phone}"></small>
+            </label>
+            <label>
+                <span th:text="#{client.field.iinBin}"></span>
+                <input type="text" name="iinBin" th:value="${form.iinBin}" inputmode="numeric" pattern="\d{12}"
+                       maxlength="12" th:aria-invalid="${invalidFields != null and invalidFields.contains('iinBin')}">
+                <small class="field-error" th:if="${invalidFields != null and invalidFields.contains('iinBin')}"
+                       th:text="#{client.error.iinBin}"></small>
+            </label>
+            <label>
+                <span th:text="#{client.field.note}"></span>
+                <textarea name="note" rows="3" maxlength="500" th:text="${form.note}"></textarea>
+            </label>
+            <div class="filter-actions">
+                <button type="submit" th:text="#{client.save}"></button>
+                <a class="button-link secondary" th:href="@{/clients}" th:text="#{client.cancel}"></a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
+<head th:replace="~{layout :: head('page.clients.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('clients')}"></header>
+<main>
+    <div class="page-head">
+        <h1 th:text="#{page.clients.title}"></h1>
+        <a class="button-link" th:href="@{/clients/new}" th:text="#{client.add}"></a>
+    </div>
+
+    <section class="card">
+        <form class="search-form" method="get" th:action="@{/clients}" role="search">
+            <input type="search" name="q" th:value="${query}" th:placeholder="#{client.search.hint}"
+                   th:aria-label="#{client.search.hint}">
+            <button type="submit" th:text="#{client.search}"></button>
+        </form>
+    </section>
+
+    <section class="card" th:if="${clients.isEmpty()}">
+        <p class="empty" th:text="${query.isBlank()} ? #{client.none} : #{tx.result.none}"></p>
+    </section>
+
+    <section class="card" th:unless="${clients.isEmpty()}">
+        <div class="table-scroll">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="#{client.field.name}"></th>
+                    <th th:text="#{client.field.phone}"></th>
+                    <th th:text="#{client.field.iinBin}"></th>
+                    <th th:text="#{client.field.note}"></th>
+                    <th th:text="#{client.col.created}"></th>
+                    <th><span class="visually-hidden" th:text="#{client.col.actions}"></span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="client : ${clients}">
+                    <td><strong th:text="${client.name}"></strong></td>
+                    <td class="mono" th:text="${client.phone} ?: '—'"></td>
+                    <td class="mono" th:text="${client.iinBin} ?: '—'"></td>
+                    <td class="muted" th:text="${client.note} ?: ''"></td>
+                    <td th:text="${#temporals.format(client.createdOn, 'dd.MM.yyyy')}"></td>
+                    <td class="row-actions">
+                        <a class="icon-action" th:href="@{/clients/{id}/edit(id=${client.id})}" th:text="#{client.edit}"></a>
+                        <form method="post" th:action="@{/clients/{id}/delete(id=${client.id})}"
+                              th:data-confirm="#{client.delete.confirm(${client.name})}"
+                              onsubmit="return confirm(this.dataset.confirm)">
+                            <button type="submit" class="icon-action danger" th:text="#{client.delete}"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

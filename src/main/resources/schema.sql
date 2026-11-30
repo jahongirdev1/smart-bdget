@@ -39,6 +39,15 @@ CREATE TABLE IF NOT EXISTS app_pin (
     locked_until    TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS clients (
+    id         BIGSERIAL PRIMARY KEY,
+    name       VARCHAR(200) NOT NULL,
+    phone      VARCHAR(20),
+    iin_bin    CHAR(12),
+    note       VARCHAR(500),
+    created_on DATE NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS rejected_rows (
     id          BIGSERIAL PRIMARY KEY,
     batch_id    BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,
