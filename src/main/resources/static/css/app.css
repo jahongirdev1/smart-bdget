@@ -48,6 +48,19 @@
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
 .row-actions form { margin: 0; }
 .icon-action.danger { color: var(--loss); }
+.grid > section.card + section.card { margin-top: 0; }
+.form-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.back-link { color: var(--muted); font-size: .85rem; text-decoration: none; }
+.back-link:hover { color: var(--ink); }
+.page-head .hint { margin-top: -8px; }
+.segmented { display: inline-flex; margin-bottom: 12px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.segmented a { padding: 4px 12px; border-radius: 7px; color: var(--muted); font-size: .9rem; text-decoration: none; }
+.segmented a[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.badge-paid { background: color-mix(in srgb, var(--gain) 16%, transparent); color: var(--gain); }
+.badge-overdue { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
+.badge-current, .badge-upcoming { background: var(--bg); color: var(--muted); }
+.badge-partly_paid { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .filters input, .filters select, .date-trigger, .search-form input, .stack-form input, .stack-form select,

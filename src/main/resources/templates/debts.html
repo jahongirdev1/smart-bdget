@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
+<head th:replace="~{layout :: head('page.debts.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('debts')}"></header>
+<main>
+    <div class="page-head">
+        <h1 th:text="#{page.debts.title}"></h1>
+        <a class="button-link" th:href="@{/debts/new}" th:text="#{debt.add}"></a>
+    </div>
+
+    <div class="kpis">
+        <section class="card">
+            <p class="kpi-label" th:text="#{debt.kpi.outstanding}"></p>
+            <p class="kpi-value"><span th:text="${#numbers.formatInteger(outstandingKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+        </section>
+        <section class="card">
+            <p class="kpi-label" th:text="#{debt.kpi.overdue}"></p>
+            <p class="kpi-value" th:classappend="${overdueKzt.signum() > 0} ? 'loss'">
+                <span th:text="${#numbers.formatInteger(overdueKzt, 1, 'WHITESPACE')}"></span> ₸</p>
+        </section>
+        <section class="card">
+            <p class="kpi-label" th:text="#{debt.kpi.overdueClients}"></p>
+            <p class="kpi-value" th:text="${overdueClients}"></p>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="segmented" role="group" th:aria-label="#{debt.filter}">
+            <a th:href="@{/debts}" th:aria-current="${!overdueOnly} ? 'true'" th:text="#{debt.filter.all}"></a>
+            <a th:href="@{/debts(overdue=true)}" th:aria-current="${overdueOnly} ? 'true'" th:text="#{debt.filter.overdue}"></a>
+        </div>
+
+        <p class="empty" th:if="${rows.isEmpty()}" th:text="#{debt.none}"></p>
+        <div class="table-scroll" th:unless="${rows.isEmpty()}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th th:text="#{debt.col.client}"></th>
+                    <th th:text="#{debt.col.kind}"></th>
+                    <th class="num" th:text="#{debt.col.total}"></th>
+                    <th class="num" th:text="#{debt.col.paid}"></th>
+                    <th class="num" th:text="#{debt.col.remaining}"></th>
+                    <th th:text="#{debt.col.nextDue}"></th>
+                    <th th:text="#{debt.col.status}"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${rows}">
+                    <td><a th:href="@{/debts/{id}(id=${row.receivable.id})}" th:text="${row.receivable.clientName}"></a></td>
+                    <td th:text="${row.receivable.installmentPlan} ? #{debt.kind.plan(${row.receivable.installments})} : #{debt.kind.single}"></td>
+                    <td class="num" th:text="${#numbers.formatInteger(row.receivable.totalKzt, 1, 'WHITESPACE')}"></td>
+                    <td class="num" th:text="${#numbers.formatInteger(row.status.paidKzt, 1, 'WHITESPACE')}"></td>
+                    <td class="num" th:text="${#numbers.formatInteger(row.status.remainingKzt, 1, 'WHITESPACE')}"></td>
+                    <td th:text="${row.status.nextDueOn} ? ${#temporals.format(row.status.nextDueOn, 'dd.MM.yyyy')} : '—'"></td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(row.status.standing.name())}"
+                              th:text="${row.status.standing.name() == 'OVERDUE'}
+                                  ? #{debt.standing.OVERDUE(${row.status.daysOverdue})}
+                                  : #{'debt.standing.' + ${row.status.standing}}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

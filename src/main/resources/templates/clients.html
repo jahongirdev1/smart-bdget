@@ -9,6 +9,8 @@
         <a class="button-link" th:href="@{/clients/new}" th:text="#{client.add}"></a>
     </div>
 
+    <p class="notice error" th:if="${deleteRefused}" th:text="#{client.delete.refused}"></p>
+
     <section class="card">
         <form class="search-form" method="get" th:action="@{/clients}" role="search">
             <input type="search" name="q" th:value="${query}" th:placeholder="#{client.search.hint}"
@@ -42,6 +44,7 @@
                     <td class="muted" th:text="${client.note} ?: ''"></td>
                     <td th:text="${#temporals.format(client.createdOn, 'dd.MM.yyyy')}"></td>
                     <td class="row-actions">
+                        <a class="icon-action" th:href="@{/debts/new(clientId=${client.id})}" th:text="#{debt.add.short}"></a>
                         <a class="icon-action" th:href="@{/clients/{id}/edit(id=${client.id})}" th:text="#{client.edit}"></a>
                         <form method="post" th:action="@{/clients/{id}/delete(id=${client.id})}"
                               th:data-confirm="#{client.delete.confirm(${client.name})}"

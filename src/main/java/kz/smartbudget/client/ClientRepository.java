@@ -25,7 +25,9 @@ public class ClientRepository {
     private static final String SELECT_ONE = "SELECT " + COLUMNS + " FROM clients WHERE id = ?";
     private static final String INSERT =
             "INSERT INTO clients (name, phone, iin_bin, note, created_on) VALUES (?, ?, ?, ?, ?)";
-    private static final String UPDATE = "UPDATE clients SET name = ?, phone = ?, iin_bin = ?, note = ? WHERE id = ?";
+    private static final String DELETE_WITHOUT_DEBTS =
+            "DELETE FROM clients WHERE id = ? AND NOT EXISTS (SELECT 1 FROM receivables WHERE client_id = ?)";
+    private static final String UPDATE ="UPDATE clients SET name = ?, phone = ?, iin_bin = ?, note = ? WHERE id = ?";
 
     private final DataSource dataSource;
 
@@ -93,11 +95,13 @@ public class ClientRepository {
         }
     }
 
-    public void deleteClient(long id) {
+    /** False when the client still has debts: their history must stay attached to a name. */
+    public boolean deleteClientWithoutDebts(long id) {
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement delete = connection.prepareStatement("DELETE FROM clients WHERE id = ?")) {
+             PreparedStatement delete = connection.prepareStatement(DELETE_WITHOUT_DEBTS)) {
             delete.setLong(1, id);
-            delete.executeUpdate();
+            delete.setLong(2, id);
+            return delete.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new PersistenceException("Cannot delete client " + id, e);
         }

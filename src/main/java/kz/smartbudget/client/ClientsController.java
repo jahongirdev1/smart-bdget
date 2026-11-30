@@ -28,9 +28,12 @@ public class ClientsController {
     }
 
     @GetMapping("/clients")
-    public String showClients(@RequestParam(name = "q", defaultValue = "") String query, Model model) {
+    public String showClients(@RequestParam(name = "q", defaultValue = "") String query,
+                              @RequestParam(name = "deleteRefused", defaultValue = "false") boolean deleteRefused,
+                              Model model) {
         model.addAttribute("clients", clientRepository.findClients(query));
         model.addAttribute("query", query);
+        model.addAttribute("deleteRefused", deleteRefused);
         return "clients";
     }
 
@@ -71,8 +74,7 @@ public class ClientsController {
 
     @PostMapping("/clients/{id}/delete")
     public String deleteClient(@PathVariable long id) {
-        clientRepository.deleteClient(id);
-        return "redirect:/clients";
+        return clientRepository.deleteClientWithoutDebts(id) ? "redirect:/clients" : "redirect:/clients?deleteRefused=true";
     }
 
     private static String showFormErrors(BindingResult errors, Model model) {

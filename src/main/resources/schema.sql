@@ -48,6 +48,23 @@ CREATE TABLE IF NOT EXISTS clients (
     created_on DATE NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS receivables (
+    id           BIGSERIAL PRIMARY KEY,
+    client_id    BIGINT NOT NULL REFERENCES clients (id),
+    total_kzt    NUMERIC(18, 2) NOT NULL CHECK (total_kzt > 0),
+    issued_on    DATE NOT NULL,
+    first_due_on DATE NOT NULL,
+    installments INT NOT NULL CHECK (installments BETWEEN 1 AND 120),
+    note         VARCHAR(500)
+);
+
+CREATE TABLE IF NOT EXISTS receivable_payments (
+    id            BIGSERIAL PRIMARY KEY,
+    receivable_id BIGINT NOT NULL REFERENCES receivables (id) ON DELETE CASCADE,
+    paid_on       DATE NOT NULL,
+    amount_kzt    NUMERIC(18, 2) NOT NULL CHECK (amount_kzt > 0)
+);
+
 CREATE TABLE IF NOT EXISTS rejected_rows (
     id          BIGSERIAL PRIMARY KEY,
     batch_id    BIGINT NOT NULL REFERENCES import_batches (id) ON DELETE CASCADE,

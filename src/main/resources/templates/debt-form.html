@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
+<head th:replace="~{layout :: head('debt.form.title')}"></head>
+<body>
+<header th:replace="~{layout :: header('debts')}"></header>
+<main>
+    <h1 th:text="#{debt.form.title}"></h1>
+    <section class="card form-card" th:if="${clients.isEmpty()}">
+        <p class="empty" th:text="#{debt.form.noClients}"></p>
+        <a class="button-link" th:href="@{/clients/new}" th:text="#{client.add}"></a>
+    </section>
+    <section class="card form-card" th:unless="${clients.isEmpty()}">
+        <form class="stack-form" method="post" th:action="@{/debts}"
+              th:with="invalid=${invalidFields == null ? {} : invalidFields}">
+            <label>
+                <span th:text="#{debt.col.client}"></span>
+                <select name="clientId" required th:aria-invalid="${invalid.contains('clientId')}">
+                    <option value="" th:text="#{debt.form.chooseClient}"></option>
+                    <option th:each="client : ${clients}" th:value="${client.id}" th:text="${client.name}"
+                            th:selected="${form.clientId == client.id}"></option>
+                </select>
+                <small class="field-error" th:if="${invalid.contains('clientId')}" th:text="#{debt.error.client}"></small>
+            </label>
+            <label>
+                <span th:text="#{debt.field.total}"></span>
+                <input type="number" name="totalKzt" min="0.01" step="0.01" required th:value="${form.totalKzt}"
+                       th:aria-invalid="${invalid.contains('totalKzt')}">
+                <small class="field-error" th:if="${invalid.contains('totalKzt')}" th:text="#{debt.error.amount}"></small>
+            </label>
+            <div class="form-row">
+                <label>
+                    <span th:text="#{debt.field.issuedOn}"></span>
+                    <input type="date" name="issuedOn" required th:value="${form.issuedOn}">
+                </label>
+                <label>
+                    <span th:text="#{debt.field.firstDueOn}"></span>
+                    <input type="date" name="firstDueOn" required th:value="${form.firstDueOn}">
+                </label>
+            </div>
+            <small class="field-error" th:if="${invalid.contains('firstDueNotBeforeIssue')}"
+                   th:text="#{debt.error.dates}"></small>
+            <label>
+                <span th:text="#{debt.field.installments}"></span>
+                <input type="number" name="installments" min="1" max="120" step="1" required
+                       th:value="${form.installments}" th:aria-invalid="${invalid.contains('installments')}">
+                <small class="hint" th:text="#{debt.field.installments.hint}"></small>
+            </label>
+            <label>
+                <span th:text="#{client.field.note}"></span>
+                <textarea name="note" rows="2" maxlength="500" th:text="${form.note}"></textarea>
+            </label>
+            <div class="filter-actions">
+                <button type="submit" th:text="#{client.save}"></button>
+                <a class="button-link secondary" th:href="@{/debts}" th:text="#{client.cancel}"></a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
