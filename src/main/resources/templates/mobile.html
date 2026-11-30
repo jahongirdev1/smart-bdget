@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
 <head th:replace="~{layout :: head('page.mobile.title')}"></head>
 <body class="mobile-preview">
 <a class="preview-exit" th:href="@{/}" th:text="#{mobile.desktop}"></a>

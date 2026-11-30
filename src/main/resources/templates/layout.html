@@ -1,34 +1,55 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
 <head th:fragment="head(titleKey)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="#{__${titleKey}__} + ' · ' + #{app.name}">SmartBudget-KZ</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:inline="javascript">
+        window.uiLabels = {
+            placeholder: /*[[#{ui.date.placeholder}]]*/ "",
+            chooseDate: /*[[#{ui.date.choose}]]*/ "",
+            previousMonth: /*[[#{ui.month.previous}]]*/ "",
+            nextMonth: /*[[#{ui.month.next}]]*/ "",
+            today: /*[[#{ui.today}]]*/ "",
+            clear: /*[[#{ui.clear}]]*/ ""
+        };
+    </script>
+    <script th:src="@{/js/datepicker.js}" defer></script>
 </head>
 <body>
 <header class="topbar" th:fragment="header(active)">
-    <a class="brand" th:href="@{/}">
-        <span class="brand-name" th:text="#{app.name}">SmartBudget-KZ</span>
-        <span class="brand-tag" th:text="#{app.tagline}"></span>
-    </a>
-    <nav class="nav">
-        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'" th:text="#{nav.dashboard}"></a>
-        <a th:href="@{/import}" th:classappend="${active == 'import'} ? 'active'" th:text="#{nav.import}"></a>
-        <a th:href="@{/transactions}" th:classappend="${active == 'transactions'} ? 'active'" th:text="#{nav.transactions}"></a>
-        <a th:href="@{/recurring}" th:classappend="${active == 'recurring'} ? 'active'" th:text="#{nav.recurring}"></a>
-        <a th:href="@{/anomalies}" th:classappend="${active == 'anomalies'} ? 'active'" th:text="#{nav.anomalies}"></a>
-        <a th:href="@{/branches}" th:classappend="${active == 'branches'} ? 'active'" th:text="#{nav.branches}"></a>
-    </nav>
-    <div class="lang">
-        <a th:href="@{''(lang=kk)}" th:text="#{lang.kk}"></a>
-        <a th:href="@{''(lang=ru)}" th:text="#{lang.ru}"></a>
-        <a th:href="@{/pin/change}" th:text="#{pin.change.link}"></a>
-        <form method="post" th:action="@{/pin/lock}" class="lock-form">
-            <button type="submit" class="secondary" th:text="#{pin.lock}"></button>
-        </form>
+    <div class="topbar-row">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">₸</span>
+            <span class="brand-text">
+                <span class="brand-name" th:text="#{app.name}">SmartBudget-KZ</span>
+                <span class="brand-tag" th:text="#{app.tagline}"></span>
+            </span>
+        </a>
+        <div class="topbar-actions">
+            <div th:replace="~{layout :: languageSwitch}"></div>
+            <a class="icon-action icon-key" th:href="@{/pin/change}" th:aria-current="${active == 'pin'} ? 'page'">
+                <span class="icon-action-label" th:text="#{pin.change.link}"></span></a>
+            <form method="post" th:action="@{/pin/lock}" class="lock-form">
+                <button type="submit" class="icon-action icon-lock">
+                    <span class="icon-action-label" th:text="#{pin.lock}"></span></button>
+            </form>
+        </div>
     </div>
+    <nav class="nav" th:aria-label="#{nav.label}">
+        <a th:href="@{/}" th:aria-current="${active == 'dashboard'} ? 'page'" th:text="#{nav.dashboard}"></a>
+        <a th:href="@{/import}" th:aria-current="${active == 'import'} ? 'page'" th:text="#{nav.import}"></a>
+        <a th:href="@{/transactions}" th:aria-current="${active == 'transactions'} ? 'page'" th:text="#{nav.transactions}"></a>
+        <a th:href="@{/recurring}" th:aria-current="${active == 'recurring'} ? 'page'" th:text="#{nav.recurring}"></a>
+        <a th:href="@{/anomalies}" th:aria-current="${active == 'anomalies'} ? 'page'" th:text="#{nav.anomalies}"></a>
+        <a th:href="@{/branches}" th:aria-current="${active == 'branches'} ? 'page'" th:text="#{nav.branches}"></a>
+    </nav>
 </header>
+<div class="lang-switch" role="group" th:aria-label="#{lang.label}" th:fragment="languageSwitch">
+    <a th:href="@{''(lang=kk)}" th:aria-current="${#locale.language == 'kk'} ? 'true'" th:text="#{lang.kk}"></a>
+    <a th:href="@{''(lang=ru)}" th:aria-current="${#locale.language == 'ru'} ? 'true'" th:text="#{lang.ru}"></a>
+</div>
 </body>
 </html>

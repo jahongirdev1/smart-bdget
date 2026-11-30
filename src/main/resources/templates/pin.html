@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="kk">
+<html xmlns:th="http://www.thymeleaf.org" lang="kk" th:lang="${#locale.language}">
 <head th:replace="~{layout :: head('pin.title')}"></head>
 <body class="pin-screen">
 <main class="pin-card card">
@@ -12,10 +12,7 @@
                autocomplete="current-password" required autofocus th:aria-label="#{pin.enter}">
         <button type="submit" th:text="#{pin.submit}"></button>
     </form>
-    <div class="lang">
-        <a th:href="@{/pin(lang=kk)}" th:text="#{lang.kk}"></a>
-        <a th:href="@{/pin(lang=ru)}" th:text="#{lang.ru}"></a>
-    </div>
+    <div th:replace="~{layout :: languageSwitch}"></div>
 </main>
 </body>
 </html>
