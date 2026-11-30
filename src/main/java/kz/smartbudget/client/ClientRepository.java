@@ -84,6 +84,27 @@ public class ClientRepository {
         }
     }
 
+    /** All or none, in one database transaction. */
+    public void insertClients(List<ClientForm> forms, LocalDate createdOn) {
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement insert = connection.prepareStatement(INSERT)) {
+                for (ClientForm form : forms) {
+                    bindForm(insert, form);
+                    insert.setDate(5, Date.valueOf(createdOn));
+                    insert.addBatch();
+                }
+                insert.executeBatch();
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new PersistenceException("Cannot import clients", e);
+        }
+    }
+
     public void updateClient(long id, ClientForm form) {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement update = connection.prepareStatement(UPDATE)) {

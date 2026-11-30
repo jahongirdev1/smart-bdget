@@ -6,7 +6,10 @@
 <main>
     <div class="page-head">
         <h1 th:text="#{page.clients.title}"></h1>
-        <a class="button-link" th:href="@{/clients/new}" th:text="#{client.add}"></a>
+        <div class="filter-actions">
+            <a class="button-link secondary" th:href="@{/clients/import}" th:text="#{client.import.link}"></a>
+            <a class="button-link" th:href="@{/clients/new}" th:text="#{client.add}"></a>
+        </div>
     </div>
 
     <p class="notice error" th:if="${deleteRefused}" th:text="#{client.delete.refused}"></p>
@@ -39,11 +42,11 @@
                 <tbody>
                 <tr th:each="client : ${clients}">
                     <td><strong th:text="${client.name}"></strong></td>
-                    <td class="mono" th:text="${client.phone} ?: '—'"></td>
-                    <td class="mono" th:text="${client.iinBin} ?: '—'"></td>
+                    <td class="mono nowrap" th:text="${client.phone} ?: '—'"></td>
+                    <td class="mono nowrap" th:text="${client.iinBin} ?: '—'"></td>
                     <td class="muted" th:text="${client.note} ?: ''"></td>
                     <td th:text="${#temporals.format(client.createdOn, 'dd.MM.yyyy')}"></td>
-                    <td class="row-actions">
+                    <td><div class="row-actions">
                         <a class="icon-action" th:href="@{/debts/new(clientId=${client.id})}" th:text="#{debt.add.short}"></a>
                         <a class="icon-action" th:href="@{/clients/{id}/edit(id=${client.id})}" th:text="#{client.edit}"></a>
                         <form method="post" th:action="@{/clients/{id}/delete(id=${client.id})}"
@@ -51,7 +54,7 @@
                               onsubmit="return confirm(this.dataset.confirm)">
                             <button type="submit" class="icon-action danger" th:text="#{client.delete}"></button>
                         </form>
-                    </td>
+                    </div></td>
                 </tr>
                 </tbody>
             </table>

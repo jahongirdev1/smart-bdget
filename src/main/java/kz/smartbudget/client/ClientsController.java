@@ -1,9 +1,16 @@
 package kz.smartbudget.client;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.context.MessageSource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,16 +21,22 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 public class ClientsController {
 
     private final ClientRepository clientRepository;
+    private final ClientImporter clientImporter;
+    private final MessageSource messageSource;
     private final Clock clock;
 
-    public ClientsController(ClientRepository clientRepository, Clock clock) {
+    public ClientsController(ClientRepository clientRepository, ClientImporter clientImporter,
+                             MessageSource messageSource, Clock clock) {
         this.clientRepository = clientRepository;
+        this.clientImporter = clientImporter;
+        this.messageSource = messageSource;
         this.clock = clock;
     }
 
@@ -70,6 +83,33 @@ public class ClientsController {
         }
         clientRepository.updateClient(id, form);
         return "redirect:/clients";
+    }
+
+    @GetMapping("/clients/import")
+    public String showImport() {
+        return "clients-import";
+    }
+
+    @PostMapping("/clients/import")
+    public String importClients(@RequestParam("file") MultipartFile file, Model model) {
+        if (file.isEmpty()) {
+            model.addAttribute("errorKey", "import.error.empty");
+            return "clients-import";
+        }
+        try (InputStream xlsx = file.getInputStream()) {
+            model.addAttribute("report", clientImporter.importClients(ClientSpreadsheet.readClients(xlsx)));
+        } catch (IOException unreadable) {
+            model.addAttribute("errorKey", "client.import.error.format");
+        }
+        return "clients-import";
+    }
+
+    @GetMapping("/clients/import/template.xlsx")
+    public void downloadTemplate(Locale locale, HttpServletResponse response) throws IOException {
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"clients-template.xlsx\"");
+        ClientSpreadsheet.writeTemplate(response.getOutputStream(), Stream.of("name", "phone", "iinBin", "note")
+                .map(field -> messageSource.getMessage("client.field." + field, null, locale)).toList());
     }
 
     @PostMapping("/clients/{id}/delete")

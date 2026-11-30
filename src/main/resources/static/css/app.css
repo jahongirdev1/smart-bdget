@@ -47,6 +47,8 @@
 .field-error { color: var(--loss); font-size: .8rem; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
 .row-actions form { margin: 0; }
+.table .nowrap { white-space: nowrap; overflow-wrap: normal; }
+.import-columns { margin: 0 0 12px; padding-left: 20px; line-height: 1.8; }
 .icon-action.danger { color: var(--loss); }
 .grid > section.card + section.card { margin-top: 0; }
 .form-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
