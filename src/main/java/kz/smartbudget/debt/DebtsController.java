@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import kz.smartbudget.client.ClientRepository;
+import kz.smartbudget.schedule.PaymentPlan;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 public class DebtsController {
 
-    public record DebtRow(Receivable receivable, Receivable.Status status) {
+    public record DebtRow(Receivable receivable, PaymentPlan.Status status) {
     }
 
     private final DebtRepository debtRepository;
@@ -41,10 +42,10 @@ public class DebtsController {
                             Model model) {
         LocalDate today = LocalDate.now(clock);
         List<DebtRow> all = debtRepository.findReceivables().stream()
-                .map(found -> new DebtRow(found.receivable(), found.receivable().statusOn(today, found.paidKzt())))
+                .map(found -> new DebtRow(found.receivable(), found.receivable().plan().statusOn(today, found.paidKzt())))
                 .toList();
         List<DebtRow> overdue = all.stream()
-                .filter(row -> row.status().standing() == Receivable.Standing.OVERDUE).toList();
+                .filter(row -> row.status().standing() == PaymentPlan.Standing.OVERDUE).toList();
         model.addAttribute("rows", overdueOnly ? overdue : all);
         model.addAttribute("overdueOnly", overdueOnly);
         model.addAttribute("outstandingKzt", sum(all.stream().map(row -> row.status().remainingKzt()).toList()));
@@ -107,8 +108,9 @@ public class DebtsController {
         DebtRepository.ReceivableWithPaid found = findOr404(id);
         LocalDate today = LocalDate.now(clock);
         model.addAttribute("debt", found.receivable());
-        model.addAttribute("status", found.receivable().statusOn(today, found.paidKzt()));
-        model.addAttribute("schedule", found.receivable().scheduleOn(today, found.paidKzt()));
+        PaymentPlan plan = found.receivable().plan();
+        model.addAttribute("status", plan.statusOn(today, found.paidKzt()));
+        model.addAttribute("schedule", plan.statesOn(today, found.paidKzt()));
         model.addAttribute("payments", debtRepository.findPayments(id));
         model.addAttribute("payment", payment);
         return "debt";

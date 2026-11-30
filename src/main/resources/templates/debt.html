@@ -54,9 +54,9 @@
                 </thead>
                 <tbody>
                 <tr th:each="part : ${schedule}">
-                    <td th:text="${part.installment.number}"></td>
-                    <td th:text="${#temporals.format(part.installment.dueOn, 'dd.MM.yyyy')}"></td>
-                    <td class="num" th:text="${#numbers.formatDecimal(part.installment.amountKzt, 1, 'WHITESPACE', 2, 'COMMA')}"></td>
+                    <td th:text="${part.due.number}"></td>
+                    <td th:text="${#temporals.format(part.due.dueOn, 'dd.MM.yyyy')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(part.due.amountKzt, 1, 'WHITESPACE', 2, 'COMMA')}"></td>
                     <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(part.state.name())}"
                               th:text="#{'debt.part.' + ${part.state}}"></span></td>
                 </tr>
